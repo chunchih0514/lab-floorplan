@@ -231,25 +231,31 @@ const dstr=ts=>{const d=new Date(ts||Date.now());return d.getFullYear()+'-'+Stri
 function blank(){return {id:nid(),name:'未命名實驗場所',room:'',owner:'',short:'',author:'',W:8,H:6,north:0,items:[],tox:[],updated:Date.now()}}
 function example(){
  const p={id:nid(),name:'生化實驗室',room:'301',owner:'',short:'生化',author:'',W:10,H:7,north:0,updated:Date.now(),tmp:1,items:[],tox:[]};
- const A=(t,x,y,l,o={})=>p.items.push({id:nid(),t,x,y,w:o.w??T[t].w,h:o.h??T[t].h,r:o.r||0,fx:o.fx||0,l:l??(T[t].l||''),tp:o.tp||'',gs:o.gs||''});
- A('zone',6.75,5.6,'辦公區',{w:3.1,h:1.25});
+ const A=(t,x,y,l,o={})=>{const it={id:nid(),t,x,y,w:o.w??T[t].w,h:o.h??T[t].h,r:o.r||0,fx:o.fx||0,l:l??(T[t].l||''),tp:o.tp||'',gs:o.gs||''};if(t==='gas')GF.forEach(k=>it[k]=o[k]||'');p.items.push(it)};
  A('window',3,-.1,'',{w:3});
  A('door',1,6.1,'');
  A('exit',1.05,5.4,'出口',{r:90,w:.45,h:.9});
  A('hood',.15,.15,'FH-1');A('hood',1.75,.15,'FH-2');
+ A('hexa',1.8,1.2,'六氟靈');A('diph',2.7,1.2,'敵腐靈');A('emg',3.6,1.15,'溢漏處理箱');
  A('bench',3.5,.15,'BEN-1',{w:3});
  A('sink',6.6,.15,'水槽');A('eye',7.6,.15,'洗眼器');
- A('island',3,2.8,'BEN-2',{w:3.6});
  A('bsc',8.35,.15,'BSC-1');
+ A('island',3,2.8,'BEN-2',{w:3.6});
+ A('acv',7.4,2.5,'ACV-1');A('inst',7.35,3.55,'PCR');
  A('fridge',9.15,1.3,'REF-1',{tp:'4°C'});
  A('freezer',8.95,2.3,'FRZ-1',{tp:'-80°C'});
  A('cent',9.15,3.4,'CEN-1');
  A('oven',9.15,4.45,'OVN-1',{tp:'105°C'});
- A('cab',3,6.35,'CHM-1');A('cab',4.3,6.35,'CHM-2');A('tox',3.35,5.3,'TOX-1');A('wr',4.65,5.3,'WR-1');
- A('gas',.3,2.9,'GAS-1',{gs:'N₂'});A('gas',.3,3.5,'GAS-2',{gs:'CO₂'});
+ A('waste',7.3,4.55,'廢棄物貯存區');
+ A('gas',.3,2.9,'GAS-1',{gs:'N₂',cls:'一般',fix:'鐵鍊固定',sup:''});A('gas',.3,3.5,'GAS-2',{gs:'CO₂',cls:'一般',fix:'鐵架固定',sup:''});
  A('shower',.15,4.6,'緊急沖淋');
- A('ext',2.2,6.6,'滅火器');A('aid',5.8,6.6,'急救箱');
+ A('ext',2.2,6.6,'滅火器');
+ A('cab',3,6.35,'CHM-1');A('cab',4.3,6.35,'CHM-2');A('tox',3.35,5.3,'TOX-1');A('wr',4.65,5.3,'WR-1');
+ A('aid',5.8,6.6,'急救箱');
+ A('zone',6.75,5.6,'辦公區',{w:3.1,h:1.25});
  A('desk',7,6.25,'辦公桌');A('desk',8.4,6.25,'辦公桌');
+ const X=(n,q,u)=>{const e=TOXDB.find(e=>e[1]===n);if(e)p.tox.push({id:nid().replace(/[^a-z0-9]/gi,''),loc:'TOX-1',no:e[0],name:e[1],cas:e[2],cls:e[3],qty:q,unit:u,man:0})};
+ X('甲醛','2','L');X('三氯甲烷','4','L');
  return p;
 }
 function clean(p){
