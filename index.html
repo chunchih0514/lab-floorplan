@@ -177,8 +177,8 @@ const LISTS=[
  {key:'gasl',t:'gas',auto:1,code:'GAS',title:'高壓氣體鋼瓶清單',add:'新增一支鋼瓶',empty:'沒有鋼瓶資料',none:'平面圖有高壓氣體鋼瓶標示，需填寫高壓氣體鋼瓶清單',fill:'#FDE2E1',
   f:[['loc','位置',.12,1],['name','氣體名稱',.25,1],['cls','危害分類',.2,1],['fix','固定方式',.2,1],['sup','供應商',.23,0]]}
 ];
-const GF=['cls','fix','sup'],GCLS=['一般','毒性','可燃性'],GFIX=['有固定','無固定'];
-const gasNorm=i=>{if(i.cls&&!GCLS.includes(i.cls))i.cls=/可燃/.test(i.cls)?'可燃性':/毒/.test(i.cls)?'毒性':'一般';if(i.fix&&!GFIX.includes(i.fix))i.fix=/無/.test(i.fix)?'無固定':'有固定';return i};
+const GF=['cls','fix','sup'],GCLS=['一般','毒性','可燃性'],GFIX=['鐵鍊固定','鐵架固定','無固定'];
+const gasNorm=i=>{if(i.cls&&!GCLS.includes(i.cls))i.cls=/可燃/.test(i.cls)?'可燃性':/毒/.test(i.cls)?'毒性':'一般';if(i.fix&&!GFIX.includes(i.fix))i.fix=/無/.test(i.fix)?'無固定':/鍊|鏈/.test(i.fix)?'鐵鍊固定':/架|櫃/.test(i.fix)?'鐵架固定':'';return i};
 const rowsOf=(p,L)=>L.auto?p.items.filter(i=>i.t===L.t).map(i=>({loc:i.l,name:i.gs,...Object.fromEntries(GF.map(k=>[k,i[k]||'']))})):(p[L.key]||[]);
 const cleanRows=(a,L)=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').map(r=>{const o={id:String(r.id||nid()).replace(/[^a-z0-9]/gi,'')||nid()};L.f.forEach(([k])=>o[k]=String(r[k]??''));if(L.unit)o.unit=['kg','g','L','mL'].includes(r.unit)?r.unit:'kg';if(L.key==='tox')o.man=r.man?1:0;return o});
 const GROUPS=[['結構與標示',['wall','door','window','exit','zone','text']],['一般工作區',['bench','island','desk','sink']],['儀器設備',['inst','cent','oven','acv','fridge','freezer']],['化學櫃與局部通風',['hood','cab']],['危險物品',['tox','wr','gas','waste']],['生物安全',['bsc']],['緊急應變設施',['shower','eye','hexa','diph','ext','aid','emg']]];
@@ -432,7 +432,7 @@ function insp(force){
    el.innerHTML=`<h2><span class="cat" style="background:${c.f==='none'?'transparent':c.f};border-color:${c.s==='none'?'var(--mute)':c.s}"></span>${d.n}</h2>
    ${d.gas?'<label for="i_l">位置編號（自動產生，圖上不顯示）</label><input id="i_l" readonly>':`<label for="i_l">標籤${d.k?`（格式 ${d.k}-流水號）`:''}</label><textarea id="i_l" rows="2"></textarea>`}
    ${d.temp?'<label for="i_tp">溫度（必填）</label><input id="i_tp" placeholder="'+(it.t==='oven'?'例如 60°C、105°C':'例如 4°C、-20°C、-80°C')+'">':''}
-   ${d.gas?'<label for="i_gs">氣體名稱（必填，顯示在圖上）</label><input id="i_gs" placeholder="例如 N₂、CO₂、Ar"><div class="row"><div><label for="i_cls">危害分類（必填）</label><select id="i_cls"><option value="">請選擇</option><option>一般</option><option>毒性</option><option>可燃性</option></select></div><div><label for="i_fix">固定方式（必填）</label><select id="i_fix"><option value="">請選擇</option><option>有固定</option><option>無固定</option></select></div></div><label for="i_sup">供應商（選填）</label><input id="i_sup"><p class="note" style="margin:8px 0 0">這些資料會自動列入匯出的「高壓氣體鋼瓶清單」，不用另外登打。</p>':''}
+   ${d.gas?'<label for="i_gs">氣體名稱（必填，顯示在圖上）</label><input id="i_gs" placeholder="例如 N₂、CO₂、Ar"><div class="row"><div><label for="i_cls">危害分類（必填）</label><select id="i_cls"><option value="">請選擇</option><option>一般</option><option>毒性</option><option>可燃性</option></select></div><div><label for="i_fix">固定方式（必填）</label><select id="i_fix"><option value="">請選擇</option><option>鐵鍊固定</option><option>鐵架固定</option><option>無固定</option></select></div></div><label for="i_sup">供應商（選填）</label><input id="i_sup"><p class="note" style="margin:8px 0 0">這些資料會自動列入匯出的「高壓氣體鋼瓶清單」，不用另外登打。</p>':''}
    <div class="row"><div><label for="i_x">X（m）</label><input id="i_x" type="number" step="0.05"></div><div><label for="i_y">Y（m）</label><input id="i_y" type="number" step="0.05"></div></div>
    <div class="row"><div><label for="i_w">寬（m）</label><input id="i_w" type="number" step="0.05" min="0.05"></div><div><label for="i_h">深（m）</label><input id="i_h" type="number" step="0.05" min="0.05"></div></div>
    <div class="acts"><button id="a_rot">旋轉 90°</button><button id="a_fx">翻轉</button><button id="a_dup">複製</button><button id="a_up">移到上層</button><button id="a_dn">移到下層</button><button id="a_del" class="dan">刪除</button></div>
