@@ -125,10 +125,11 @@ const C={
  ch:{f:'#FFF1CC',s:'#C99700',n:'化學櫃與局部通風'},
  bio:{f:'#E6F4E6',s:'#3C8D3C',n:'生物安全'},
  cd:{f:'#E3F2F7',s:'#1F8FA6',n:'冷藏冷凍'},
- hz:{f:'#FDE2E1',s:'#C62828',n:'緊急應變設施'},
+ hz:{f:'#FFE6D1',s:'#E65100',n:'緊急應變設施'},
  hg:{f:'#FFFFFF',s:'#C62828',n:'高壓氣體鋼瓶',g:'gas'},
- tc:{f:'#FFF1CC',s:'#C99700',n:'毒性及關注化學物質',g:'tox'},
- wc:{f:'#FFF1CC',s:'#C99700',n:'禁水性物質',g:'wr'},
+ tc:{f:'#FDE2E1',s:'#C62828',n:'毒性及關注化學物質',g:'tox'},
+ wc:{f:'#FDE2E1',s:'#C62828',n:'禁水性物質',g:'wr'},
+ ws:{f:'#FDE2E1',s:'#C62828',n:'廢棄物貯存區'},
  ex:{f:'#FFFFFF',s:'#2E7D32',n:'出口'},
  zn:{f:'none',s:'#7a858c',n:'區域'},
  tx:{f:'none',s:'none',n:'文字'}
@@ -156,7 +157,7 @@ const T={
  gas:{n:'高壓氣體鋼瓶',c:'hg',w:.3,h:.3,k:'GAS',gas:1},
  tox:{n:'毒性及關注化學物質',c:'tc',w:.5,h:.5,k:'TOX'},
  wr:{n:'禁水性物質',c:'wc',w:.5,h:.5,k:'WR'},
- waste:{n:'廢棄物貯存區',c:'ch',w:1.2,h:.8,l:'廢棄物貯存區'},
+ waste:{n:'廢棄物貯存區',c:'ws',w:1.2,h:.8,l:'廢棄物貯存區'},
  bsc:{n:'生物安全櫃',c:'bio',w:1.5,h:.8,k:'BSC'},
  fridge:{n:'冰箱',c:'in',w:.7,h:.7,k:'REF',temp:1},
  freezer:{n:'冷凍櫃',c:'in',w:.9,h:.8,k:'FRZ',temp:1},
@@ -169,7 +170,7 @@ const T={
  aid:{n:'急救箱',c:'hz',w:.4,h:.3,l:'急救箱'}
 };
 const LISTS=[
- {key:'tox',t:'tox',code:'TOX',title:'毒性及關注化學物質清單',add:'新增一筆化學物質',empty:'沒有化學物質',none:'平面圖有毒性及關注化學物質標示，需填寫化學物質清單',fill:'#FFF1CC',unit:1,
+ {key:'tox',t:'tox',code:'TOX',title:'毒性及關注化學物質清單',add:'新增一筆化學物質',empty:'沒有化學物質',none:'平面圖有毒性及關注化學物質標示，需填寫化學物質清單',fill:'#FDE2E1',unit:1,
   f:[['loc','位置',.09,1],['no','列管編號',.13,1],['name','中文名稱',.26,1],['cas','CAS No.',.14,1],['cls','類別',.22,0,'toxcls'],['qty','最大貯存量',.16,1,'unit']]},
  {key:'gasl',t:'gas',auto:1,code:'GAS',title:'高壓氣體鋼瓶清單',add:'新增一支鋼瓶',empty:'沒有鋼瓶資料',none:'平面圖有高壓氣體鋼瓶標示，需填寫高壓氣體鋼瓶清單',fill:'#FDE2E1',
   f:[['loc','位置',.12,1],['name','氣體名稱',.25,1],['cls','危害分類',.2,1],['fix','固定方式',.2,1],['sup','供應商',.23,0]]}
@@ -293,7 +294,7 @@ function layout(p){
  const W=p.W*S,H=p.H*S,bw=Math.max(W,600),vw=bw+2*M;
  const ox=M+(bw-W)/2,oy=M+TH+22;
  const used=[...new Set(p.items.map(i=>T[i.t].c))].filter(c=>c!=='zn'&&c!=='tx');
- const order=['wk','in','ch','tc','wc','hg','bio','cd','hz'].filter(c=>used.includes(c));
+ const order=['wk','in','ch','tc','wc','hg','ws','bio','cd','hz'].filter(c=>used.includes(c));
  // legend rows
  const rows=[[]];let cx=0;
  order.forEach(c=>{const iw=22+C[c].n.length*13+18;if(cx+iw>bw&&rows[rows.length-1].length){rows.push([]);cx=0}rows[rows.length-1].push({c,x:cx});cx+=iw});
