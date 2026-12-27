@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>實驗室平面圖製作器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1d22);--pane:light-dark(#f6f7f8,#15262d);--line:light-dark(#dfe3e6,#29404a);
+--ink:light-dark(#1d2a30,#e4ecef);--mute:light-dark(#5d6b72,#9db0b8);--desk:light-dark(#e9edef,#0a1519);
+--top:#12343f;--acc:#ff6b4a;--sel:#1f6feb;--btn:light-dark(#ffffff,#1c323a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:var(--btn);border-radius:8px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--mute)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.dan{color:#c62828}
+header{background:var(--top);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 16px}
+header h1{font-size:18px;margin:0 12px 0 0;font-weight:700;letter-spacing:.02em}
+header button{flex:none;background:transparent;color:#fff;border-color:#ffffff40}
+header button:hover{border-color:#fff}
+header button.pri{background:var(--acc);border-color:var(--acc)}
+header select{min-height:38px;border-radius:8px;border:1px solid #ffffff40;background:#0c2730;color:#fff;padding:0 8px;max-width:220px;font-size:16px}
+header .gap{flex:1}
+header .grp{display:flex;gap:6px;align-items:center}
+main{display:grid;grid-template-columns:200px minmax(0,1fr) 270px;min-height:0}
+#pal{overflow:auto;border-right:1px solid var(--line);background:var(--pane);padding:10px}
+#pal h3{font-size:13px;color:var(--mute);margin:12px 4px 6px;font-weight:500}
+#pal h3:first-child{margin-top:2px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pb{display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;padding:6px 4px;font-size:13px;touch-action:pan-y;user-select:none;-webkit-user-select:none;min-height:62px;white-space:normal;line-height:1.2}
+.pb svg{width:44px;height:28px;pointer-events:none}
+#wrap{overflow:auto;background:var(--desk);position:relative}
+#cv{display:block;margin:16px;touch-action:none;box-shadow:0 2px 10px #0002;background:#fff}
+#hint{position:sticky;left:0;bottom:0;font-size:13px;color:var(--mute);padding:6px 16px;background:var(--desk)}
+#ins{overflow:auto;border-left:1px solid var(--line);background:var(--pane);padding:12px 14px 24px}
+#ins h2{font-size:16px;margin:0 0 10px}
+#ins h3{font-size:14px;margin:18px 0 6px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 2px}
+input,textarea,select{width:100%;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--btn)}
+textarea{resize:vertical;min-height:44px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.trow{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--bg)}
+.chk{list-style:none;padding:0;margin:0;font-size:14px}
+.chk li{padding:5px 0 5px 22px;position:relative;border-bottom:1px solid var(--line)}
+.chk li::before{content:"";position:absolute;left:4px;top:11px;width:10px;height:10px;border-radius:50%;background:#c62828}
+.chk li.ok::before{background:#2e7d32}
+#st{font-size:13px;color:#cfe3e8}
+.ghost{position:fixed;pointer-events:none;z-index:9;background:var(--acc);color:#fff;padding:4px 10px;border-radius:6px;font-size:13px;transform:translate(-50%,-50%)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(560px,92vw);padding:18px}
+dialog::backdrop{background:#0006}
+dialog img{max-width:100%;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute)}
+.cat{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1.5px solid}
+@media(max-width:900px){
+ body{overflow:auto;display:block}
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62vh auto}
+ #pal{border:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px}
+ #pal h3{display:none}.pg{display:flex;gap:6px;flex:none}
+ .pb{width:72px;flex:none;touch-action:pan-x}
+ #ins{border:0;border-top:1px solid var(--line)}
+ header select{max-width:150px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>實驗室平面圖製作器</h1>
+ <div class="grp">
+  <select id="plans" aria-label="選擇平面圖"></select>
+  <button id="bNew">新增平面圖</button>
+  <button id="bImp">匯入</button>
+  <button id="bJson" title="存成 .json 檔，可用「匯入」打開繼續編輯">匯出</button>
+  <button id="bDel">刪除</button>
+ </div>
+ <div class="grp">
+  <button id="bUndo" title="復原 (Ctrl+Z)">復原</button>
+  <button id="bRedo" title="重做 (Ctrl+Y)">重做</button>
+  <button id="bZo" aria-label="縮小">－</button>
+  <button id="bFit">符合畫面</button>
+  <button id="bZi" aria-label="放大">＋</button>
+  <button id="bGrid">格線</button>
+ </div>
+ <span class="gap"></span>
+ <span id="st">已就緒</span>
+ <div class="grp">
+  <button id="bPng" class="pri">匯出 PNG</button>
+  <button id="bPdf" class="pri">匯出 PDF</button>
+ </div>
+</header>
+<main>
+ <nav id="pal" aria-label="圖示庫"></nav>
+ <section id="wrap">
+  <svg id="cv" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, Heiti TC, sans-serif"></svg>
+  <div id="hint">把左邊的圖示拖進房間，或點一下加到畫面中央。拖曳空白處可平移。快捷鍵：R 旋轉、Delete 刪除、Ctrl+D 複製、方向鍵微調。平面圖只存在這個瀏覽器，換電腦或分享給別人請用「匯出」和「匯入」。</div>
+ </section>
+ <aside id="ins"></aside>
+</main>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<dialog id="dlg"><div id="dlgB"></div><div class="acts" id="dlgA"></div></dialog>
+
+<script>
+{
+const S=50,M=32,TH=58;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=v=>Math.round(v*100)/100;
+const sn=v=>Math.round(v*20)/20;
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const INK='#222222';
+
+// 用途配色（與風格指南一致）
+const C={
+ st:{f:'#4A4A4A',s:'#4A4A4A',n:'牆與門窗'},
+ wk:{f:'#F5F5F5',s:'#9E9E9E',n:'一般工作區'},
+ in:{f:'#DCEBFA',s:'#2F6FB0',n:'儀器設備'},
+ ch:{f:'#FFF1CC',s:'#C99700',n:'化學櫃與局部通風'},
+ bio:{f:'#E6F4E6',s:'#3C8D3C',n:'生物安全'},
+ cd:{f:'#E3F2F7',s:'#1F8FA6',n:'冷藏冷凍'},
+ hz:{f:'#FDE2E1',s:'#C62828',n:'緊急應變設施'},
+ hg:{f:'#FFFFFF',s:'#C62828',n:'高壓氣體鋼瓶',g:'gas'},
+ tc:{f:'#FFF1CC',s:'#C99700',n:'毒性及關注化學物質',g:'tox'},
+ wc:{f:'#FFF1CC',s:'#C99700',n:'禁水性物質',g:'wr'},
+ ex:{f:'#FFFFFF',s:'#2E7D32',n:'出口'},
+ zn:{f:'none',s:'#7a858c',n:'區域'},
+ tx:{f:'none',s:'none',n:'文字'}
+};
+// 元件：名稱、類別、預設尺寸（公尺）、標籤代碼
+const T={
+ wall:{n:'牆',c:'st',w:3,h:.2,l:''},
+ door:{n:'門',c:'st',w:.9,h:.9,l:''},
+ window:{n:'窗',c:'st',w:1.5,h:.2,l:''},
+ exit:{n:'出口箭頭',c:'ex',w:.9,h:.45,l:'出口'},
+ zone:{n:'區域',c:'zn',w:3,h:2,l:'區域'},
+ text:{n:'文字',c:'tx',w:1.6,h:.4,l:'文字'},
+ bench:{n:'實驗桌',c:'wk',w:2.4,h:.75,k:'BEN'},
+ island:{n:'中島桌',c:'wk',w:3,h:1.5,k:'BEN'},
+ desk:{n:'辦公桌',c:'wk',w:1.2,h:.6,l:'辦公桌'},
+ sink:{n:'水槽',c:'wk',w:.9,h:.6,l:'水槽'},
+ inst:{n:'儀器',c:'in',w:.8,h:.6,l:'儀器'},
+ cent:{n:'離心機',c:'in',w:.7,h:.7,k:'CEN'},
+ inc:{n:'培養箱',c:'in',w:.7,h:.7,k:'INC'},
+ mic:{n:'顯微鏡',c:'in',w:.9,h:.6,k:'MIC'},
+ oven:{n:'烘箱',c:'in',w:.7,h:.6,k:'OVN',temp:1},
+ acv:{n:'滅菌鍋',c:'in',w:.7,h:.7,k:'ACV'},
+ hood:{n:'化學排氣櫃',c:'ch',w:1.5,h:.85,k:'FH'},
+ cab:{n:'化學櫃',c:'ch',w:1.2,h:.5,k:'CHM'},
+ gas:{n:'高壓氣體鋼瓶',c:'hg',w:.3,h:.3,k:'GAS',gas:1},
+ tox:{n:'毒性及關注化學物質',c:'tc',w:.5,h:.5,k:'TOX'},
+ wr:{n:'禁水性物質',c:'wc',w:.5,h:.5,k:'WR'},
+ waste:{n:'廢棄物貯存區',c:'ch',w:1.2,h:.8,l:'廢棄物貯存區'},
+ bsc:{n:'生物安全櫃',c:'bio',w:1.5,h:.8,k:'BSC'},
+ fridge:{n:'冰箱',c:'in',w:.7,h:.7,k:'REF',temp:1},
+ freezer:{n:'冷凍櫃',c:'in',w:.9,h:.8,k:'FRZ',temp:1},
+ shower:{n:'緊急沖淋',c:'hz',w:.9,h:.9,l:'緊急沖淋'},
+ eye:{n:'洗眼器',c:'hz',w:.6,h:.6,l:'洗眼器'},
+ ext:{n:'滅火器',c:'hz',w:.3,h:.3,l:'滅火器'},
+ hexa:{n:'六氟靈',c:'hz',w:.3,h:.4,l:'六氟靈'},
+ diph:{n:'敵腐靈',c:'hz',w:.3,h:.4,l:'敵腐靈'},
+ emg:{n:'其他緊急應變設施',c:'hz',w:.5,h:.5,l:'緊急應變設施'},
+ aid:{n:'急救箱',c:'hz',w:.4,h:.3,l:'急救箱'}
+};
+const LISTS=[
+ {key:'tox',t:'tox',code:'TOX',title:'毒性及關注化學物質清單',add:'新增一筆化學物質',empty:'沒有化學物質',none:'平面圖有毒性及關注化學物質標示，需填寫化學物質清單',fill:'#FFF1CC',unit:1,
+  f:[['loc','位置',.09,1],['no','列管編號',.13,1],['name','中文名稱',.26,1],['cas','CAS No.',.14,1],['cls','類別',.22,0,'toxcls'],['qty','最大貯存量',.16,1,'unit']]},
+ {key:'gasl',t:'gas',auto:1,code:'GAS',title:'高壓氣體鋼瓶清單',add:'新增一支鋼瓶',empty:'沒有鋼瓶資料',none:'平面圖有高壓氣體鋼瓶標示，需填寫高壓氣體鋼瓶清單',fill:'#FDE2E1',
+  f:[['loc','位置',.12,1],['name','氣體名稱',.25,1],['cls','危害分類',.2,1],['fix','固定方式',.2,1],['sup','供應商',.23,0]]}
+];
+const GF=['cls','fix','sup'],GCLS=['一般','毒性','可燃性'],GFIX=['有固定','無固定'];
+const gasNorm=i=>{if(i.cls&&!GCLS.includes(i.cls))i.cls=/可燃/.test(i.cls)?'可燃性':/毒/.test(i.cls)?'毒性':'一般';if(i.fix&&!GFIX.includes(i.fix))i.fix=/無/.test(i.fix)?'無固定':'有固定';return i};
+const rowsOf=(p,L)=>L.auto?p.items.filter(i=>i.t===L.t).map(i=>({loc:i.l,name:i.gs,...Object.fromEntries(GF.map(k=>[k,i[k]||'']))})):(p[L.key]||[]);
+const cleanRows=(a,L)=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').map(r=>{const o={id:String(r.id||nid()).replace(/[^a-z0-9]/gi,'')||nid()};L.f.forEach(([k])=>o[k]=String(r[k]??''));if(L.unit)o.unit=['kg','g','L','mL'].includes(r.unit)?r.unit:'kg';return o});
+const GROUPS=[['結構與標示',['wall','door','window','exit','zone','text']],['一般工作區',['bench','island','desk','sink']],['儀器設備',['inst','cent','oven','acv','fridge','freezer']],['化學櫃與局部通風',['hood','cab']],['危險物品',['tox','wr','gas','waste']],['生物安全',['bsc']],['緊急應變設施',['shower','eye','hexa','diph','ext','aid','emg']]];
+
+function glyph(t,w,h){
+ const {f,s}=C[T[t].c],m=Math.min(w,h);
+ const R=(x,y,a,b,e='')=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" ${e}/>`;
+ const L=(a,b,c,d,e='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" ${e}/>`;
+ const O=(x,y,r,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" ${e}/>`;
+ const g=(i)=>`<g fill="${f}" stroke="${s}" stroke-width="1.5" stroke-linejoin="round">${i}</g>`;
+ const flake=(x,y,r)=>`<g stroke="${s}" stroke-width="1.2" stroke-linecap="round">${[0,60,120].map(a=>{const c=Math.cos(a*Math.PI/180)*r,d=Math.sin(a*Math.PI/180)*r;return L(x-c,y-d,x+c,y+d)}).join('')}</g>`;
+ switch(t){
+ case'wall':return R(0,0,w,h,`fill="${s}"`);
+ case'window':return g(R(0,0,w,h,'fill="#fff"')+L(0,h/2,w,h/2,'stroke-width="1"'));
+ case'door':return `<g fill="none" stroke="${s}">${L(0,h,w,h,'stroke="#fff" stroke-width="11"')}<path d="M0 0 A${w} ${h} 0 0 1 ${w} ${h}" stroke-width="1" stroke-dasharray="4 3"/>${L(0,h,0,0,'stroke-width="3"')}</g>`;
+ case'exit':{const a=h*.5;return `<path d="M0 ${h*.3} H${w-a} V0 L${w} ${h/2} L${w-a} ${h} V${h*.7} H0 Z" fill="${s}" stroke="${s}" stroke-width="1" stroke-linejoin="round"/>`}
+ case'zone':return R(0,0,w,h,`fill="${s}" fill-opacity=".06" stroke="${s}" stroke-width="1.2" stroke-dasharray="6 4"`);
+ case'text':return '';
+ case'bench':return g(R(0,0,w,h)+L(0,4,w,4,'stroke-width="1"'));
+ case'island':return g(R(0,0,w,h)+R(w*.03,h/2-3,w*.94,6,'fill="#fff" stroke-width="1"'));
+ case'desk':return g(R(0,0,w,h))+`<path d="M${w/2-9} ${h+1} a9 8 0 0 0 18 0" fill="none" stroke="${s}" stroke-width="1.2"/>`;
+ case'sink':return g(R(0,0,w,h)+R(w*.15,h*.18,w*.7,h*.64,'rx="5" fill="#fff"')+O(w/2,h/2,Math.min(3,m*.08),`fill="${s}" stroke="none"`));
+ case'inst':return g(R(0,0,w,h,'rx="4"')+R(w*.12,h*.18,w*.38,h*.34,'fill="#fff" stroke-width="1"')+O(w*.75,h*.62,Math.max(2,m*.1),'fill="#fff" stroke-width="1"'));
+ case'cent':return g(R(0,0,w,h,'rx="5"')+O(w/2,h/2,m*.34,'fill="#fff"')+O(w/2,h/2,m*.12,'stroke-width="1"'));
+ case'inc':return g(R(0,0,w,h,'rx="3"')+R(4,4,w-8,h-8,'fill="#fff" stroke-width="1"')+L(4,h/2,w-4,h/2,'stroke-width="1"'));
+ case'mic':return g(R(0,0,w,h,'rx="3"'))+`<g fill="none" stroke="${s}" stroke-width="1.4">${O(w*.4,h*.55,m*.22)}${L(w*.4,h*.55,w*.78,h*.2)}${O(w*.78,h*.2,m*.07,`fill="${s}"`)}</g>`;
+ case'oven':return g(R(0,0,w,h,'rx="3"')+R(w*.12,h*.14,w*.76,h*.52,'fill="#fff" stroke-width="1"')+L(w*.12,h*.82,w*.88,h*.82,'stroke-width="1"'))+`<g fill="none" stroke="${s}" stroke-width="1.2" stroke-linecap="round">${[.35,.5,.65].map(k=>`<path d="M${w*k} ${h*.58} q${m*.06} ${-h*.08} 0 ${-h*.16} q${-m*.06} ${-h*.08} 0 ${-h*.16}"/>`).join('')}</g>`;
+ case'acv':return g(R(0,0,w,h,'rx="4"')+O(w/2,h*.55,m*.32,'fill="#fff"')+O(w/2,h*.55,m*.2,'fill="none" stroke-width="1"')+O(w*.82,h*.15,m*.07,'fill="#fff" stroke-width="1"')+L(w*.82,h*.15,w*.82+m*.04,h*.15-m*.04,'stroke-width="1"'));
+ case'hood':return g(R(0,0,w,h)+L(0,0,w*.16,h-6,'stroke-width="1"')+L(w,0,w*.84,h-6,'stroke-width="1"')+L(0,h-5,w,h-5,'stroke-width="3"'));
+ case'cab':return g(R(0,0,w,h)+L(w/2,0,w/2,h,'stroke-width="1"')+L(w/2-4,h*.35,w/2-4,h*.65,'stroke-width="1.5"')+L(w/2+4,h*.35,w/2+4,h*.65,'stroke-width="1.5"'));
+ case'gas':return g(O(w/2,h/2,m/2-1)+O(w/2,h/2,m*.18,'fill="#fff" stroke-width="1"'));
+ case'bsc':return g(R(0,0,w,h)+R(w*.1,h*.15,w*.8,h*.55,'fill="none" stroke-width="1" stroke-dasharray="3 2"')+L(0,h-5,w,h-5,'stroke-width="3"'));
+ case'fridge':return g(R(0,0,w,h))+flake(w/2,h/2,m*.26);
+ case'freezer':return g(R(0,0,w,h)+R(3,3,w-6,h-6,'fill="none" stroke-width="1"'))+flake(w/2,h/2,m*.24);
+ case'shower':return R(0,0,w,h,`fill="${f}" stroke="${s}" stroke-width="1.2" stroke-dasharray="5 3"`)+O(w/2,h/2,m*.15,`fill="${s}"`)+`<g stroke="${s}" stroke-width="1.4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),d=Math.sin(a*Math.PI/180);return L(w/2+c*m*.23,h/2+d*m*.23,w/2+c*m*.33,h/2+d*m*.33)}).join('')}</g>`;
+ case'eye':return R(0,0,w,h,`fill="${f}" stroke="${s}" stroke-width="1.2" stroke-dasharray="5 3"`)+O(w*.38,h*.17,m*.06,`fill="${s}"`)+O(w*.62,h*.17,m*.06,`fill="${s}"`);
+ case'tox':case'wr':{const d=`<path d="M${w/2} 1 L${w-1} ${h/2} L${w/2} ${h-1} L1 ${h/2} Z" fill="#fff" stroke="${s}" stroke-width="2" stroke-linejoin="round"/>`;if(t==='tox')return d+`<text x="${w/2}" y="${h/2+m*.16}" font-size="${m*.42}" font-weight="700" text-anchor="middle" fill="${s}">毒</text>`;const r=m*.15,cx=w/2,cy=h/2+m*.06;return d+`<path d="M${cx} ${cy-m*.26} C${cx+r*.6} ${cy-r*.9} ${cx+r} ${cy-r*.3} ${cx+r} ${cy} A${r} ${r} 0 0 1 ${cx-r} ${cy} C${cx-r} ${cy-r*.3} ${cx-r*.6} ${cy-r*.9} ${cx} ${cy-m*.26} Z" fill="#2F6FB0"/><line x1="${cx-m*.2}" y1="${cy+m*.17}" x2="${cx+m*.2}" y2="${cy-m*.25}" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>`}
+ case'hexa':case'diph':return g(`<path d="M${w*.38} 1 H${w*.62} V${h*.2} L${w*.85} ${h*.34} V${h-1} H${w*.15} V${h*.34} L${w*.38} ${h*.2} Z" fill="#fff"/>`)+`<text x="${w/2}" y="${h*.78}" font-size="${m*.5}" font-weight="700" text-anchor="middle" fill="${s}">${t==='hexa'?'六':'敵'}</text>`;
+ case'emg':return g(O(w/2,h/2,m/2-1,'fill="#fff"'))+`<text x="${w/2}" y="${h/2+m*.2}" font-size="${m*.6}" font-weight="700" text-anchor="middle" fill="${s}">!</text>`;
+ case'waste':return `<defs><pattern id="wh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="${s}" stroke-width="1" stroke-opacity=".45"/></pattern></defs>`+R(0,0,w,h,`fill="${f}"`)+R(0,0,w,h,`fill="url(#wh)" stroke="${s}" stroke-width="1.5" stroke-dasharray="6 3"`);
+ case'ext':return R(w*.18,h*.12,w*.64,h*.82,`rx="${w*.3}" fill="${s}"`)+R(w*.38,0,w*.24,h*.16,`fill="${s}"`);
+ case'aid':{const k=m*.22;return g(R(0,0,w,h,'rx="3" fill="#fff"'))+R(w/2-k/2,h/2-m*.32,k,m*.64,`fill="${s}"`)+R(w/2-m*.32,h/2-k/2,m*.64,k,`fill="${s}"`)}
+ }
+ return '';
+}
+
+// ---------- state ----------
+let plans={},cur=null,sel=null,zoom=1,grid=true,undo=[],redo=[],col=null,dbOk=false;
+const P=()=>plans[cur];
+const find=id=>P().items.find(i=>i.id===id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dstr=ts=>{const d=new Date(ts||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+function blank(){return {id:nid(),name:'未命名實驗場所',room:'',owner:'',short:'',author:'',W:8,H:6,north:0,items:[],tox:[],updated:Date.now()}}
+function example(){
+ const p={id:nid(),name:'生化實驗室',room:'301',owner:'',short:'生化',author:'',W:10,H:7,north:0,updated:Date.now(),tmp:1,items:[],tox:[]};
+ const A=(t,x,y,l,o={})=>p.items.push({id:nid(),t,x,y,w:o.w??T[t].w,h:o.h??T[t].h,r:o.r||0,fx:o.fx||0,l:l??(T[t].l||''),tp:o.tp||'',gs:o.gs||''});
+ A('zone',6.75,5.6,'辦公區',{w:3.1,h:1.25});
+ A('window',3,-.1,'',{w:3});
+ A('door',1,6.1,'');
+ A('exit',1.05,5.4,'出口',{r:90,w:.45,h:.9});
+ A('hood',.15,.15,'FH-1');A('hood',1.75,.15,'FH-2');
+ A('bench',3.5,.15,'BEN-1',{w:3});
+ A('sink',6.6,.15,'水槽');A('eye',7.6,.15,'洗眼器');
+ A('island',3,2.8,'BEN-2',{w:3.6});
+ A('bsc',8.35,.15,'BSC-1');
+ A('fridge',9.15,1.3,'REF-1',{tp:'4°C'});
+ A('freezer',8.95,2.3,'FRZ-1',{tp:'-80°C'});
+ A('cent',9.15,3.4,'CEN-1');
+ A('oven',9.15,4.45,'OVN-1',{tp:'105°C'});
+ A('cab',3,6.35,'CHM-1');A('cab',4.3,6.35,'CHM-2');A('tox',3.35,5.3,'TOX-1');A('wr',4.65,5.3,'WR-1');
+ A('gas',.3,2.9,'GAS-1',{gs:'N₂'});A('gas',.3,3.5,'GAS-2',{gs:'CO₂'});
+ A('shower',.15,4.6,'緊急沖淋');
+ A('ext',2.2,6.6,'滅火器');A('aid',5.8,6.6,'急救箱');
+ A('desk',7,6.25,'辦公桌');A('desk',8.4,6.25,'辦公桌');
+ return p;
+}
+function clean(p){
+ if(!p||typeof p!=='object'||!Array.isArray(p.items))return null;
+ const n=(v,d)=>Number.isFinite(+v)?+v:d;
+ const o={id:String(p.id||nid()).replace(/[^\w.~:@+-]/g,'').slice(0,40)||nid(),name:String(p.name??'未命名實驗場所'),room:String(p.room??''),short:String(p.short??''),owner:String(p.owner??''),author:String(p.author??''),
+  W:Math.min(100,Math.max(1,n(p.W,8))),H:Math.min(100,Math.max(1,n(p.H,6))),north:n(p.north,0),updated:n(p.updated,Date.now()),
+  items:p.items.filter(i=>i&&T[i.t]).map(i=>({id:String(i.id||nid()),t:i.t,x:n(i.x,0),y:n(i.y,0),w:Math.max(.05,n(i.w,1)),h:Math.max(.05,n(i.h,1)),r:[0,90,180,270].includes(+i.r)?+i.r:0,fx:i.fx?1:0,l:String(i.l??''),tp:String(i.tp??''),gs:String(i.gs??''),...(i.t==='gas'?gasNorm(Object.fromEntries(GF.map(k=>[k,String(i[k]??'')]))):{})})),
+  ...Object.fromEntries(LISTS.filter(L=>!L.auto).map(L=>[L.key,cleanRows(p[L.key],L)]))};
+ if(Array.isArray(p.gasl))p.gasl.forEach(r=>{const it=r&&o.items.find(i=>i.t==='gas'&&i.l===r.loc);if(it){GF.forEach(k=>{if(!it[k]&&r[k])it[k]=String(r[k])});if(!it.gs&&r.name)it.gs=String(r.name);gasNorm(it)}});
+ return o;
+}
+
+// ---------- render ----------
+function lines(it){
+ if(T[it.t].gas)return it.gs.trim()?[it.gs.trim()]:[];
+ const L=String(it.l||'').split('\n').filter(s=>s.trim());
+ if(T[it.t].temp&&it.tp)L.push(it.tp);
+ if(T[it.t].gas&&it.gs)L.push(it.gs);
+ return L;
+}
+function label(it,x,y,w,h){
+ const L=lines(it);if(!L.length)return '';
+ const c=T[it.t].c,mid=c==='in'||it.t==='shower'||it.t==='eye'||it.t==='waste';let fs=11,fw=500,fill=INK,anc='middle',ax=x+w/2,ay;
+ if(c==='zn'){fs=12;fw=700;fill='#5a656b';anc='start';ax=x+6;ay=y+6+fs}
+ else if(c==='tx'){fs=14;fw=700;ay=y+h/2-(L.length-1)*fs*.6+fs*.35}
+ else if(c==='ex'){fs=11;fw=700;fill='#2E7D32';const side=(it.r%180)?w:h;ay=y+h+fs+1;if(it.r%180){ax=x+w+4;anc='start';ay=y+h/2+fs*.35}}
+ else if(c==='st'||(c==='hz'&&!mid)){ay=y+h+fs+2}
+ else if((w<40||h<18)&&!mid){ay=y+h+fs+2}
+ else{if(mid){const em=Math.max(...L.map(t=>[...t].reduce((a,ch)=>a+(/[\u2e80-\uffff]/.test(ch)?1:.6),0)));fs=Math.max(9,Math.min(11,(w-4)/em))}ay=y+h/2-(L.length-1)*fs*.6+fs*.35}
+ return `<text x="${ax}" y="${ay}" font-size="${fs}" font-weight="${fw}" fill="${fill}" text-anchor="${anc}" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${L.map((s,i)=>`<tspan x="${ax}" dy="${i?fs*1.2:0}">${esc(s)}</tspan>`).join('')}</text>`;
+}
+function itemSVG(it,ox,oy){
+ const x=ox+it.x*S,y=oy+it.y*S,w=it.w*S,h=it.h*S,r=it.r||0,sw=r%180?h:w,sh=r%180?w:h;
+ const tr=`translate(${x+w/2} ${y+h/2}) rotate(${r}) translate(${-sw/2} ${-sh/2})${it.fx?` translate(${sw} 0) scale(-1 1)`:''}`;
+ return `<g data-id="${esc(it.id)}" style="cursor:move"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><g transform="${tr}">${glyph(it.t,sw,sh)}</g>${label(it,x,y,w,h)}</g>`;
+}
+function ord(it){const c=T[it.t].c;return c==='zn'?0:it.t==='wall'?1:(it.t==='door'||it.t==='window')?8:c==='ex'?9:5}
+function layout(p){
+ const W=p.W*S,H=p.H*S,bw=Math.max(W,600),vw=bw+2*M;
+ const ox=M+(bw-W)/2,oy=M+TH+22;
+ const used=[...new Set(p.items.map(i=>T[i.t].c))].filter(c=>c!=='zn'&&c!=='tx');
+ const order=['wk','in','ch','tc','wc','hg','bio','cd','hz'].filter(c=>used.includes(c));
+ // legend rows
+ const rows=[[]];let cx=0;
+ order.forEach(c=>{const iw=22+C[c].n.length*13+18;if(cx+iw>bw&&rows[rows.length-1].length){rows.push([]);cx=0}rows[rows.length-1].push({c,x:cx});cx+=iw});
+ const ly=oy+H+30, fy=ly+(order.length?rows.length*22+8:0);
+ const ty=fy+30;let yy=ty,nt=0;LISTS.forEach(L=>{const n=rowsOf(p,L).length;if(n){yy+=34+n*22+36;nt++}});const vh=nt?yy-36+M:fy+M;
+ return {W,H,bw,vw,vh,ox,oy,rows,ly,fy,ty};
+}
+function planSVG(p,exp){
+ const g=layout(p),{W,H,bw,vw,vh,ox,oy}=g;
+ let o=`<rect width="${vw}" height="${vh}" fill="#fff"/><rect x="12" y="12" width="${vw-24}" height="${vh-24}" fill="none" stroke="${INK}" stroke-width="1"/>`;
+ // title bar
+ o+=`<text x="${M}" y="${M+26}" font-size="22" font-weight="700" fill="${INK}">${esc(p.name||'未命名實驗場所')}${p.room?`<tspan font-weight="500" fill="#5a656b" dx="10">${esc(p.room)}</tspan>`:''}</text>`;
+ o+=`<line x1="${M}" y1="${M+TH-14}" x2="${vw-M}" y2="${M+TH-14}" stroke="${INK}" stroke-width="1"/>`;
+ // north arrow
+ const nx=vw-M-16,ny=M+18;
+ o+=`<g transform="translate(${nx} ${ny}) rotate(${p.north||0})"><circle r="15" fill="#fff" stroke="${INK}" stroke-width="1"/><path d="M0 -12 L6 8 L0 4 L-6 8 Z" fill="${INK}"/></g><text x="${nx}" y="${ny-20}" font-size="11" font-weight="700" text-anchor="middle" fill="${INK}" transform="rotate(${p.north||0} ${nx} ${ny})">N</text>`;
+ // dimensions
+ o+=`<text x="${ox+W/2}" y="${oy-10}" font-size="11" text-anchor="middle" fill="#5a656b">${r2(p.W)} m</text><text transform="translate(${ox-12} ${oy+H/2}) rotate(-90)" font-size="11" text-anchor="middle" fill="#5a656b">${r2(p.H)} m</text>`;
+ // floor + grid
+ o+=`<rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#FCFCFC"/>`;
+ if(!exp&&grid){let gl='';for(let i=.5;i<p.W;i+=.5)gl+=`<line x1="${ox+i*S}" y1="${oy}" x2="${ox+i*S}" y2="${oy+H}" stroke="${i%1?'#eef0f2':'#e0e4e7'}"/>`;for(let j=.5;j<p.H;j+=.5)gl+=`<line x1="${ox}" y1="${oy+j*S}" x2="${ox+W}" y2="${oy+j*S}" stroke="${j%1?'#eef0f2':'#e0e4e7'}"/>`;o+=`<g stroke-width="1">${gl}</g>`}
+ const its=p.items.map((it,i)=>[it,i]).sort((a,b)=>ord(a[0])-ord(b[0])||a[1]-b[1]).map(a=>a[0]);
+ const front=its.filter(i=>ord(i)<=1),rest=its.filter(i=>ord(i)>1);
+ o+=front.map(i=>itemSVG(i,ox,oy)).join('');
+ o+=`<rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="none" stroke="${C.st.s}" stroke-width="10"/>`;
+ o+=rest.map(i=>itemSVG(i,ox,oy)).join('');
+ // selection
+ if(!exp&&sel){const it=find(sel);if(it){const x=ox+it.x*S,y=oy+it.y*S,w=it.w*S,h=it.h*S;o+=`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" fill="none" stroke="var(--sel)" stroke-width="1.5" stroke-dasharray="5 3" pointer-events="none"/><rect data-h="se" x="${x+w-4}" y="${y+h-4}" width="14" height="14" rx="3" fill="#1f6feb" stroke="#fff" stroke-width="2" style="cursor:nwse-resize"/>`}}
+ // legend + footer
+ o+=`<line x1="${M}" y1="${g.ly-16}" x2="${vw-M}" y2="${g.ly-16}" stroke="${INK}" stroke-width="1"/>`;
+ g.rows.forEach((r,ri)=>r.forEach(({c,x})=>{const y=g.ly+ri*22;o+=(C[c].g?`<g transform="translate(${M+x} ${y-11})">${glyph(C[c].g,14,14)}</g>`:`<rect x="${M+x}" y="${y-10}" width="14" height="12" rx="2" fill="${c==='st'?C.st.f:C[c].f}" stroke="${C[c].s}" stroke-width="1.5"/>`)+`<text x="${M+x+20}" y="${y+1}" font-size="12" fill="${INK}">${esc(C[c].n)}</text>`}));
+ o+=`<text x="${M}" y="${g.fy}" font-size="12" fill="${INK}">更新日期 ${dstr(p.updated)} · 實驗場所負責人 ${esc(p.owner||'—')} · 繪製人 ${esc(p.author||'—')}</text>`;
+ // scale bar (2 m)
+ const sx=vw-M-2*S-14;let sb='';for(let i=0;i<4;i++)sb+=`<rect x="${sx+i*S/2}" y="${g.fy-8}" width="${S/2}" height="6" fill="${i%2?'#fff':INK}" stroke="${INK}" stroke-width="1"/>`;
+ o+=sb+`<text x="${sx}" y="${g.fy-12}" font-size="10" text-anchor="middle" fill="${INK}">0</text><text x="${sx+S}" y="${g.fy-12}" font-size="10" text-anchor="middle" fill="${INK}">1</text><text x="${sx+2*S}" y="${g.fy-12}" font-size="10" text-anchor="middle" fill="${INK}">2</text><text x="${sx+2*S+6}" y="${g.fy-2}" font-size="10" fill="${INK}">m</text>`;
+ let ty=g.ty;
+ const fit=(t,w)=>{let o='',u=0;for(const ch of String(t)){const k=/[\u2e80-\uffff]/.test(ch)?12:7;if(u+k>w-12){return o+'…'}u+=k;o+=ch}return o};
+ LISTS.forEach(L=>{const rows=rowsOf(p,L);if(!rows.length)return;
+  let y=ty;o+=`<text x="${M}" y="${y}" font-size="14" font-weight="700" fill="${INK}">${L.title}</text>`;y+=10;const top=y;
+  let x=M;o+=`<rect x="${M}" y="${y}" width="${bw}" height="24" fill="${L.fill}" stroke="${INK}" stroke-width="1"/>`;
+  L.f.forEach(([k,h,f])=>{o+=`<text x="${x+6}" y="${y+16}" font-size="12" font-weight="700" fill="${INK}">${esc(fit(h,f*bw))}</text>`;x+=f*bw});y+=24;
+  rows.forEach(r=>{let x=M;o+=`<rect x="${M}" y="${y}" width="${bw}" height="22" fill="#fff" stroke="${INK}" stroke-width=".8"/>`;L.f.forEach(([k,h,f])=>{const v=k==='qty'&&L.unit?(r.qty?r.qty+' '+r.unit:''):r[k];o+=`<text x="${x+6}" y="${y+15}" font-size="12" fill="${INK}">${esc(fit(v,f*bw))}</text>`;x+=f*bw});y+=22});
+  x=M;L.f.slice(0,-1).forEach(([k,h,f])=>{x+=f*bw;o+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${y}" stroke="${INK}" stroke-width=".8"/>`});
+  ty=y+36});
+ return {o,vw,vh,g};
+}
+const svg=$('cv');let L0=null;
+function render(){
+ const r=planSVG(P(),false);L0=r.g;
+ svg.setAttribute('viewBox',`0 0 ${r.vw} ${r.vh}`);
+ svg.setAttribute('width',Math.round(r.vw*zoom));svg.setAttribute('height',Math.round(r.vh*zoom));
+ svg.innerHTML=r.o;
+ $('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length;
+ $('bGrid').style.opacity=grid?1:.55;
+}
+
+// ---------- palette ----------
+$('pal').innerHTML=GROUPS.map(([gn,ts])=>`<h3>${gn}</h3><div class="pg">${ts.map(t=>{const d=T[t],k=Math.min(40/(d.w*S),24/(d.h*S)),w=d.w*S*k,h=d.h*S*k;return `<button class="pb" data-t="${t}" title="${d.n}"><svg viewBox="-4 -4 ${44+8} ${28+8}"><g transform="translate(${(44-w)/2} ${(28-h)/2})">${t==='text'?`<text x="${w/2}" y="${h/2+5}" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">Aa</text>`:glyph(t,w,h)}</g></svg>${d.n}</button>`}).join('')}</div>`).join('');
+let pal=null;const ghost=document.createElement('div');ghost.className='ghost';
+$('pal').addEventListener('pointerdown',e=>{const b=e.target.closest('.pb');if(!b)return;pal={t:b.dataset.t,x:e.clientX,y:e.clientY,mv:false,id:e.pointerId}});
+addEventListener('pointermove',e=>{if(!pal||e.pointerId!==pal.id)return;if(!pal.mv&&Math.hypot(e.clientX-pal.x,e.clientY-pal.y)>8&&e.pointerType==='mouse'||(!pal.mv&&e.pointerType!=='mouse'&&Math.abs(e.clientY-pal.y)>16&&innerWidth>900)){pal.mv=true;ghost.textContent=T[pal.t].n;document.body.append(ghost)}if(pal.mv){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}});
+addEventListener('pointerup',e=>{if(!pal||e.pointerId!==pal.id)return;const p=pal;pal=null;ghost.remove();
+ if(p.mv){const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.closest('#cv')){const q=pt(e);add(p.t,q.x,q.y)}}
+ else if(e.target.closest('.pb')){const w=$('wrap'),rc=w.getBoundingClientRect();const q=pt({clientX:rc.left+rc.width/2,clientY:rc.top+rc.height/2});add(p.t,Math.min(Math.max(q.x,.5),P().W-.5),Math.min(Math.max(q.y,.5),P().H-.5))}});
+addEventListener('pointercancel',()=>{pal=null;ghost.remove()});
+
+function nextLabel(t){const k=T[t].k;if(!k)return T[t].l??T[t].n;let n=0;P().items.forEach(i=>{const m=String(i.l).match(new RegExp('^'+k+'-(\\d+)'));if(m)n=Math.max(n,+m[1])});return k+'-'+(n+1)}
+function add(t,x,y){const d=T[t];push();const it={id:nid(),t,x:r2(sn(x-d.w/2)),y:r2(sn(y-d.h/2)),w:d.w,h:d.h,r:0,fx:0,l:nextLabel(t),tp:'',gs:''};P().items.push(it);sel=it.id;changed()}
+
+// ---------- canvas interaction ----------
+function pt(e){const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return {x:(q.x-L0.ox)/S,y:(q.y-L0.oy)/S}}
+let drag=null;
+svg.addEventListener('pointerdown',e=>{
+ const h=e.target.closest('[data-h]'),g=e.target.closest('[data-id]'),p=pt(e);
+ if(h&&sel){const it=find(sel);drag={m:'rs',it,p0:p,o:{...it}}}
+ else if(g){sel=g.dataset.id;const it=find(sel);drag={m:'mv',it,p0:p,o:{...it}}}
+ else{const w=$('wrap');drag={m:'pan',cx:e.clientX,cy:e.clientY,sl:w.scrollLeft,st:w.scrollTop}}
+ drag.mv=false;svg.setPointerCapture(e.pointerId);e.preventDefault();render();insp();
+});
+svg.addEventListener('pointermove',e=>{if(!drag)return;
+ if(drag.m==='pan'){const w=$('wrap'),dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;if(Math.hypot(dx,dy)>3)drag.mv=true;w.scrollLeft=drag.sl-dx;w.scrollTop=drag.st-dy;return}
+ const p=pt(e),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;
+ if(!drag.mv){if(Math.hypot(dx,dy)*S*zoom<3)return;push();drag.mv=true}
+ const it=drag.it,o=drag.o;
+ if(drag.m==='mv'){it.x=r2(sn(o.x+dx));it.y=r2(sn(o.y+dy))}else{it.w=r2(Math.max(.1,sn(o.w+dx)));it.h=r2(Math.max(.1,sn(o.h+dy)))}
+ render();insp();});
+const endDrag=()=>{if(!drag)return;if(drag.m==='pan'&&!drag.mv&&sel){sel=null;render();insp()}else if(drag.m!=='pan'&&drag.mv)changed();drag=null};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+// ---------- history & save ----------
+function push(){undo.push(JSON.stringify(P()));if(undo.length>100)undo.shift();redo=[]}
+function restore(s){const p=JSON.parse(s);plans[p.id]=p;if(sel&&!p.items.some(i=>i.id===sel))sel=null;changed(true)}
+function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(P()));restore(undo.pop())}
+function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(P()));restore(redo.pop())}
+let saveT;
+function changed(){const p=P();delete p.tmp;p.updated=Date.now();render();insp(true);plist();lsSave();status('儲存中…');clearTimeout(saveT);saveT=setTimeout(()=>save(p.id),600)}
+function lsSave(){try{const o={};for(const k in plans)if(!plans[k].tmp)o[k]=plans[k];localStorage.setItem('lfp.plans',JSON.stringify(o));localStorage.setItem('lfp.cur',cur)}catch(e){}}
+function save(id){lsSave();status('已存在這個瀏覽器')}
+function status(s){$('st').textContent=s}
+
+// ---------- plan list ----------
+function plist(){const s=$('plans'),ks=Object.values(plans).sort((a,b)=>b.updated-a.updated);s.innerHTML=ks.map(p=>`<option value="${esc(p.id)}">${esc((p.room?p.room+' ':'')+(p.name||'未命名實驗場所'))}${p.tmp?'（範例）':''}</option>`).join('');s.value=cur}
+$('plans').addEventListener('change',e=>{cur=e.target.value;sel=null;undo=[];redo=[];lsSave();fit();render();insp(true)});
+$('bNew').onclick=()=>{const p=blank();plans[p.id]=p;cur=p.id;sel=null;undo=[];redo=[];changed();fit();render();setTimeout(()=>{const f=$('p_room');f&&f.focus();f&&f.select()},30)};
+$('bDel').onclick=()=>{const p=P();dialog(`<h2 style="margin:0 0 8px;font-size:18px">刪除「${esc(p.name)}」？</h2><p class="note">刪除後無法復原。若想保留，先按「匯出」備份。</p>`,[['取消'],['刪除',()=>{const id=p.id;delete plans[id];if(!Object.keys(plans).length){const n=blank();plans[n.id]=n}cur=Object.values(plans).sort((a,b)=>b.updated-a.updated)[0].id;sel=null;undo=[];redo=[];lsSave();plist();fit();render();insp(true)},'dan']])};
+$('bImp').onclick=()=>$('file').click();
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const p=clean(JSON.parse(await f.text()));if(!p)throw 0;p.id=nid();plans[p.id]=p;cur=p.id;sel=null;undo=[];redo=[];changed();fit()}catch(err){dialog('<p>這個檔案不是平面圖檔（.json）。請選擇用「匯出」存下來的檔案。</p>',[['好']])}});
+
+// ---------- inspector ----------
+let insKey=null;
+const ROT=[0,45,90,135,180,225,270,315];
+function issues(p){
+ const out=[];const has=t=>p.items.some(i=>i.t===t);
+ if(!p.room.trim())out.push('請填實驗場所編號');
+ if(!String(p.owner||'').trim())out.push('請填實驗場所負責人');
+ if(!p.name.trim())out.push('請填實驗場所名稱');
+ if(!p.author.trim())out.push('請填繪製人');
+ if(!has('door'))out.push('還沒有放門');
+ if(!has('exit'))out.push('還沒有放綠色出口箭頭');
+ p.items.forEach(i=>{if(T[i.t].temp&&!i.tp.trim())out.push(`${i.l||T[i.t].n} 需要填溫度`);if(T[i.t].gas&&!i.gs.trim())out.push(`${i.l||T[i.t].n} 需要填氣體名稱`)});
+ const seen={};p.items.forEach(i=>{if(T[i.t].k&&i.l){if(seen[i.l])out.push(`標籤 ${i.l} 重複`);seen[i.l]=1}});
+ LISTS.forEach(L=>{if(L.auto){p.items.filter(i=>i.t===L.t).forEach(i=>{const miss=L.f.filter(f=>f[3]&&f[0]!=='loc'&&f[0]!=='name'&&!String(i[f[0]]||'').trim()).map(f=>f[1]);if(miss.length)out.push(`${i.l||'鋼瓶'} 缺${miss.join('、')}`)});return}
+  const tl=p.items.filter(i=>i.t===L.t).map(i=>i.l),tx=p[L.key]||[];
+  if(tl.length&&!tx.length)out.push(L.none);
+  else if(tx.length){tl.forEach(l=>{if(!tx.some(r=>r.loc===l))out.push(`${l||L.code+' 標示'} 在${L.title}中${L.empty}`)});tx.forEach((r,i)=>{const miss=L.f.filter(f=>f[3]&&f[0]!=='loc'&&!String(r[f[0]]).trim()).map(f=>f[1]);if(miss.length)out.push(`${L.title}第 ${i+1} 筆缺${miss.join('、')}`);if(!tl.includes(r.loc))out.push(`${L.title}第 ${i+1} 筆的位置不在平面圖上`)})}});
+ return out;
+}
+function insp(force){
+ const el=$('ins'),p=P(),it=sel&&find(sel),key=it?'i'+it.id:'p'+p.id;
+ if(key!==insKey||force&&!el.contains(document.activeElement)){
+  insKey=key;
+  if(it){const d=T[it.t],c=C[d.c];
+   el.innerHTML=`<h2><span class="cat" style="background:${c.f==='none'?'transparent':c.f};border-color:${c.s==='none'?'var(--mute)':c.s}"></span>${d.n}</h2>
+   ${d.gas?'<label for="i_l">位置編號（自動產生，圖上不顯示）</label><input id="i_l" readonly>':`<label for="i_l">標籤${d.k?`（格式 ${d.k}-流水號）`:''}</label><textarea id="i_l" rows="2"></textarea>`}
+   ${d.temp?'<label for="i_tp">溫度（必填）</label><input id="i_tp" placeholder="'+(it.t==='oven'?'例如 60°C、105°C':'例如 4°C、-20°C、-80°C')+'">':''}
+   ${d.gas?'<label for="i_gs">氣體名稱（必填，顯示在圖上）</label><input id="i_gs" placeholder="例如 N₂、CO₂、Ar"><div class="row"><div><label for="i_cls">危害分類（必填）</label><select id="i_cls"><option value="">請選擇</option><option>一般</option><option>毒性</option><option>可燃性</option></select></div><div><label for="i_fix">固定方式（必填）</label><select id="i_fix"><option value="">請選擇</option><option>有固定</option><option>無固定</option></select></div></div><label for="i_sup">供應商（選填）</label><input id="i_sup"><p class="note" style="margin:8px 0 0">這些資料會自動列入匯出的「高壓氣體鋼瓶清單」，不用另外登打。</p>':''}
+   <div class="row"><div><label for="i_x">X（m）</label><input id="i_x" type="number" step="0.05"></div><div><label for="i_y">Y（m）</label><input id="i_y" type="number" step="0.05"></div></div>
+   <div class="row"><div><label for="i_w">寬（m）</label><input id="i_w" type="number" step="0.05" min="0.05"></div><div><label for="i_h">深（m）</label><input id="i_h" type="number" step="0.05" min="0.05"></div></div>
+   <div class="acts"><button id="a_rot">旋轉 90°</button><button id="a_fx">翻轉</button><button id="a_dup">複製</button><button id="a_up">移到上層</button><button id="a_dn">移到下層</button><button id="a_del" class="dan">刪除</button></div>
+   ${(L=>L?`<p class="note" style="margin-top:14px">這個位置在「${L.title}」目前有 ${(p[L.key]||[]).filter(r=>r.loc===it.l).length} 筆資料。點平面圖空白處，在右側清單填寫。</p>`:'')(LISTS.find(L=>L.t===it.t&&!L.auto))}<p class="note" style="margin-top:14px">拖曳藍色方塊可調整大小，尺寸以 5 公分為單位對齊。</p>`;
+  }else{
+   el.innerHTML=`<h2>實驗場所基本資料</h2>
+   <label for="p_room">實驗場所編號（檔名用）</label><input id="p_room">
+   <label for="p_owner">實驗場所負責人</label><input id="p_owner">
+   <label for="p_name">實驗場所名稱</label><input id="p_name">
+   <label for="p_author">繪製人</label><input id="p_author">
+   <div class="row"><div><label for="p_W">房間寬（m）</label><input id="p_W" type="number" step="0.1" min="1" max="100"></div><div><label for="p_H">房間深（m）</label><input id="p_H" type="number" step="0.1" min="1" max="100"></div></div>
+   <label for="p_north">指北針方向</label><select id="p_north">${ROT.map(a=>`<option value="${a}">${a===0?'朝上（0°）':a+'°'}</option>`).join('')}</select>
+   ${LISTS.map(L=>{if(L.auto)return '';const tl=p.items.filter(i=>i.t===L.t).map(i=>i.l),tx=p[L.key]||[];if(!tl.length&&!tx.length)return '';
+    const opts=r=>[...new Set([...tl,r.loc].filter(Boolean))].map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
+    const fld=(r,[k,lab,,req,ex])=>{const id=`t_${L.key}_${r.id}_${k}`;if(k==='loc')return `<div><label for="${id}">${lab}</label><select id="${id}">${opts(r)}</select></div>`;
+     let h=`<div><label for="${id}">${lab}${req?'':'（選填）'}</label><input id="${id}"${ex&&ex!=='unit'?` list="${ex}"`:''}${/qty|cap|pres/.test(k)?' inputmode="decimal"':''}></div>`;
+     if(ex==='unit')h+=`<div><label for="t_${L.key}_${r.id}_unit">單位</label><select id="t_${L.key}_${r.id}_unit">${['kg','g','L','mL'].map(u=>`<option>${u}</option>`).join('')}</select></div>`;return h};
+    return `<h3>${L.title}</h3><p class="note" style="margin:0 0 6px">平面圖有 ${L.code} 標示時必須填寫，匯出時會附在圖下方。</p>`+tx.map((r,i)=>`<div class="trow"><b style="font-size:13px">第 ${i+1} 筆</b><div class="row">${L.f.map(f=>fld(r,f)).join('')}</div><button data-tdel="${L.key}:${r.id}" class="dan" style="margin-top:8px">刪除這筆</button></div>`).join('')+`<div class="acts"><button data-tadd="${L.key}">${L.add}</button></div>`}).join('')}
+   <datalist id="toxcls"><option value="第一類毒性化學物質"><option value="第二類毒性化學物質"><option value="第三類毒性化學物質"><option value="第四類毒性化學物質"><option value="關注化學物質"></datalist>
+   <datalist id="gascls"><option value="可燃性氣體"><option value="毒性氣體"><option value="助燃性（氧化性）氣體"><option value="惰性氣體"><option value="腐蝕性氣體"></datalist>
+   <datalist id="gasfix"><option value="鍊條固定"><option value="鋼瓶架"><option value="鋼瓶櫃"></datalist>
+   <h3>檢查</h3><ul class="chk" id="chk"></ul>
+   <p class="note" style="margin-top:14px">${p.tmp?'這是範例平面圖，改動後才會儲存。':'點一下房間裡的元件可以編輯它。'}匯出檔名會是「實驗場所編號_實驗場所名稱_日期」。</p>`;
+  }
+ }
+ const setv=(id,v)=>{const f=$(id);if(f&&f!==document.activeElement)f.value=v};
+ if(it){setv('i_l',it.l);setv('i_tp',it.tp);setv('i_gs',it.gs);GF.forEach(k=>setv('i_'+k,it[k]||''));setv('i_x',it.x);setv('i_y',it.y);setv('i_w',it.w);setv('i_h',it.h)}
+ else{setv('p_name',p.name);setv('p_room',p.room);setv('p_owner',p.owner);setv('p_author',p.author);setv('p_W',p.W);setv('p_H',p.H);setv('p_north',p.north||0);LISTS.forEach(L=>(p[L.key]||[]).forEach(r=>[...L.f.map(f=>f[0]),...(L.unit?['unit']:[])].forEach(k=>setv(`t_${L.key}_${r.id}_${k}`,r[k]))));
+  const is=issues(p);$('chk').innerHTML=is.length?is.map(s=>`<li>${esc(s)}</li>`).join(''):'<li class="ok">都齊全了，可以匯出</li>'}
+}
+let editing=null;
+$('ins').addEventListener('focusin',()=>{editing=null});
+$('ins').addEventListener('input',e=>{const f=e.target,id=f.id;if(!id)return;
+ if(editing!==id){push();editing=id}
+ const it=sel&&find(sel),p=P(),v=f.value,num=parseFloat(v);
+ const map={i_l:'l',i_tp:'tp',i_gs:'gs',i_cls:'cls',i_fix:'fix',i_sup:'sup'},nmap={i_x:'x',i_y:'y',i_w:'w',i_h:'h'},pmap={p_name:'name',p_room:'room',p_owner:'owner',p_author:'author'};
+ if(it&&map[id])it[map[id]]=v;
+ else if(it&&nmap[id]){if(!Number.isFinite(num))return;it[nmap[id]]=id==='i_w'||id==='i_h'?Math.max(.05,num):num}
+ else if(pmap[id])p[pmap[id]]=v;
+ else if(id==='p_W'||id==='p_H'){if(!Number.isFinite(num)||num<1)return;p[id==='p_W'?'W':'H']=Math.min(100,num)}
+ else if(id==='p_north')p.north=+v;
+ else if(id.startsWith('t_')){const [,lk,rid,k]=id.split('_'),r=(p[lk]||[]).find(x=>x.id===rid);if(!r)return;r[k]=v}
+ changed()});
+$('ins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tadd){const p=P(),L=LISTS.find(x=>x.key===b.dataset.tadd);push();p[L.key]=p[L.key]||[];const used=p[L.key].map(r=>r.loc),mk=p.items.filter(i=>i.t===L.t),m=mk.find(i=>!used.includes(i.l))||mk[0]||{};const r={id:nid().replace(/[^a-z0-9]/gi,'')};L.f.forEach(([k])=>r[k]='');if(L.unit)r.unit='kg';r.loc=m.l||'';if(L.t==='gas')r.name=m.gs||'';p[L.key].push(r);insKey=null;changed();return}
+ if(b.dataset.tdel){const p=P(),[lk,rid]=b.dataset.tdel.split(':');push();p[lk]=(p[lk]||[]).filter(r=>r.id!==rid);insKey=null;changed();return}
+ const a={a_rot:rot,a_fx:flip,a_dup:dup,a_del:del,a_up:()=>zmove(1),a_dn:()=>zmove(-1)}[b.id];a&&a()});
+function rot(){const it=find(sel);if(!it)return;push();const cx=it.x+it.w/2,cy=it.y+it.h/2;[it.w,it.h]=[it.h,it.w];it.x=r2(sn(cx-it.w/2));it.y=r2(sn(cy-it.h/2));it.r=(it.r+90)%360;changed()}
+function flip(){const it=find(sel);if(!it)return;push();it.fx=it.fx?0:1;changed()}
+function dup(){const it=find(sel);if(!it)return;push();const n={...it,id:nid(),x:r2(it.x+.25),y:r2(it.y+.25),l:T[it.t].k?nextLabel(it.t):it.l};P().items.push(n);sel=n.id;changed()}
+function del(){const it=find(sel);if(!it)return;push();P().items=P().items.filter(i=>i!==it);sel=null;changed()}
+function zmove(d){const a=P().items,i=a.findIndex(x=>x.id===sel);if(i<0)return;const j=d>0?a.length-1:0;if(i===j)return;push();const [x]=a.splice(i,1);d>0?a.push(x):a.unshift(x);changed()}
+
+// ---------- keyboard ----------
+addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea,select,dialog'))return;
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+ if(mod&&k==='y'){e.preventDefault();doRedo();return}
+ if(!sel)return;
+ if(mod&&k==='d'){e.preventDefault();dup();return}
+ if(k==='delete'||k==='backspace'){e.preventDefault();del();return}
+ if(k==='r'&&!mod){rot();return}
+ if(k==='escape'){sel=null;render();insp();return}
+ const st=e.shiftKey?.5:.05,mv={arrowleft:[-st,0],arrowright:[st,0],arrowup:[0,-st],arrowdown:[0,st]}[k];
+ if(mv){e.preventDefault();const it=find(sel);push();it.x=r2(it.x+mv[0]);it.y=r2(it.y+mv[1]);changed()}
+});
+
+// ---------- zoom ----------
+function fit(){const w=$('wrap'),l=layout(P());zoom=Math.max(.3,Math.min(2.5,Math.min((w.clientWidth-32)/l.vw,(w.clientHeight-60)/l.vh)))||1}
+$('bZi').onclick=()=>{zoom=Math.min(4,zoom*1.2);render()};
+$('bZo').onclick=()=>{zoom=Math.max(.2,zoom/1.2);render()};
+$('bFit').onclick=()=>{fit();render()};
+$('bGrid').onclick=()=>{grid=!grid;render()};
+$('bUndo').onclick=doUndo;$('bRedo').onclick=doRedo;
+
+// ---------- dialog ----------
+function dialog(html,btns){const d=$('dlg');$('dlgB').innerHTML=html;const a=$('dlgA');a.innerHTML='';btns.forEach(([t,fn,cls])=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=()=>{d.close();fn&&fn()};a.append(b)});try{d.showModal()}catch(e){d.setAttribute('open','')}}
+
+// ---------- export ----------
+function fname(ext){const p=P(),d=dstr(Date.now()).replace(/-/g,'');return `${p.room||'未編號'}_${p.name||'平面圖'}_${d}.${ext}`.replace(/[\\/:*?"<>|\s]+/g,'')}
+function exportSVG(){const r=planSVG(P(),true);return {s:`<svg xmlns="http://www.w3.org/2000/svg" width="${r.vw}" height="${r.vh}" viewBox="0 0 ${r.vw} ${r.vh}" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, Heiti TC, Noto Sans CJK TC, sans-serif">${r.o}</svg>`,vw:r.vw,vh:r.vh}}
+async function toCanvas(k){const {s,vw,vh}=exportSVG(),img=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));await new Promise((a,b)=>{img.onload=a;img.onerror=b;img.src=url});const c=document.createElement('canvas');c.width=Math.round(vw*k);c.height=Math.round(vh*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c}
+function offer(filename,data){const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);status('已下載 '+filename)}
+$('bPng').onclick=async()=>{status('產生圖片中…');try{const c=await toCanvas(3);const b=await new Promise(r=>c.toBlob(r,'image/png'));offer(fname('png'),b,()=>{const u=c.toDataURL('image/png');dialog(`<p style="margin-top:0">這個畫面無法直接下載。請在圖片上按右鍵（手機長按）選「另存圖片」。</p><img alt="平面圖" src="${u}">`,[['關閉']]);status('已就緒')})}catch(e){status('圖片產生失敗')}};
+let jsp=null;
+function loadPDF(){return jsp||(jsp=new Promise((a,b)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=()=>a(window.jspdf.jsPDF);s.onerror=()=>{jsp=null;b()};document.head.append(s)}))}
+$('bPdf').onclick=async()=>{status('產生 PDF 中…');try{const [J,c]=await Promise.all([loadPDF(),toCanvas(3)]);const land=c.width>=c.height,doc=new J({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=8,k=Math.min((pw-2*m)/c.width,(ph-2*m)/c.height),w=c.width*k,h=c.height*k;doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-w)/2,(ph-h)/2,w,h);offer(fname('pdf'),doc.output('arraybuffer'),()=>{dialog('<p style="margin-top:0">這個畫面無法直接下載 PDF。請改用「匯出 PNG」，或在 claude.ai 裡開啟這個頁面。</p>',[['好']]);status('已就緒')})}catch(e){status('PDF 產生失敗，請稍後再試')}};
+$('bJson').onclick=()=>{const t=JSON.stringify(P(),null,1);offer(fname('json'),t,()=>{dialog(`<p style="margin-top:0">這個畫面無法直接下載。複製下面的內容存成 .json 檔，之後可用「匯入」打開。</p><textarea id="jt" rows="8" readonly>${esc(t)}</textarea>`,[['複製',()=>{navigator.clipboard?.writeText(t).then(()=>status('已複製'),()=>status('無法複製，請手動選取'))}],['關閉']])})};
+
+// ---------- boot ----------
+function start(data){
+ try{const s=JSON.parse(localStorage.getItem('lfp.plans')||'{}');for(const k in s){const p=clean(s[k]);if(p)plans[p.id]=p}cur=localStorage.getItem('lfp.cur')}catch(e){}
+ if(data&&data.plans)for(const k in data.plans){const p=clean(data.plans[k]);if(p){if(data.plans[k].tmp)p.tmp=1;plans[p.id]=p}}
+ if(data&&data.cur)cur=data.cur;
+ if(!Object.keys(plans).length){const p=example();plans[p.id]=p;cur=p.id}
+ if(!plans[cur])cur=Object.values(plans).sort((a,b)=>b.updated-a.updated)[0].id;
+ sel=data&&data.sel&&plans[cur].items.some(i=>i.id===data.sel)?data.sel:null;
+ plist();fit();if(data&&data.zoom)zoom=data.zoom;render();insp(true);
+}
+start({});
+}
+</script>
+</body>
+</html>
