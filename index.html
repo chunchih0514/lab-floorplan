@@ -149,8 +149,6 @@ const T={
  sink:{n:'水槽',c:'wk',w:.9,h:.6,l:'水槽'},
  inst:{n:'儀器',c:'in',w:.8,h:.6,l:'儀器'},
  cent:{n:'離心機',c:'in',w:.7,h:.7,k:'CEN'},
- inc:{n:'培養箱',c:'in',w:.7,h:.7,k:'INC'},
- mic:{n:'顯微鏡',c:'in',w:.9,h:.6,k:'MIC'},
  oven:{n:'烘箱',c:'in',w:.7,h:.6,k:'OVN',temp:1},
  acv:{n:'滅菌鍋',c:'in',w:.7,h:.7,k:'ACV'},
  hood:{n:'化學排氣櫃',c:'ch',w:1.5,h:.85,k:'FH'},
@@ -203,8 +201,6 @@ function glyph(t,w,h){
  case'sink':return g(R(0,0,w,h)+R(w*.15,h*.18,w*.7,h*.64,'rx="5" fill="#fff"')+O(w/2,h/2,Math.min(3,m*.08),`fill="${s}" stroke="none"`));
  case'inst':return g(R(0,0,w,h,'rx="4"')+R(w*.12,h*.18,w*.38,h*.34,'fill="#fff" stroke-width="1"')+O(w*.75,h*.62,Math.max(2,m*.1),'fill="#fff" stroke-width="1"'));
  case'cent':return g(R(0,0,w,h,'rx="5"')+O(w/2,h/2,m*.34,'fill="#fff"')+O(w/2,h/2,m*.12,'stroke-width="1"'));
- case'inc':return g(R(0,0,w,h,'rx="3"')+R(4,4,w-8,h-8,'fill="#fff" stroke-width="1"')+L(4,h/2,w-4,h/2,'stroke-width="1"'));
- case'mic':return g(R(0,0,w,h,'rx="3"'))+`<g fill="none" stroke="${s}" stroke-width="1.4">${O(w*.4,h*.55,m*.22)}${L(w*.4,h*.55,w*.78,h*.2)}${O(w*.78,h*.2,m*.07,`fill="${s}"`)}</g>`;
  case'oven':return g(R(0,0,w,h,'rx="3"')+R(w*.12,h*.14,w*.76,h*.52,'fill="#fff" stroke-width="1"')+L(w*.12,h*.82,w*.88,h*.82,'stroke-width="1"'))+`<g fill="none" stroke="${s}" stroke-width="1.2" stroke-linecap="round">${[.35,.5,.65].map(k=>`<path d="M${w*k} ${h*.58} q${m*.06} ${-h*.08} 0 ${-h*.16} q${-m*.06} ${-h*.08} 0 ${-h*.16}"/>`).join('')}</g>`;
  case'acv':return g(R(0,0,w,h,'rx="4"')+O(w/2,h*.55,m*.32,'fill="#fff"')+O(w/2,h*.55,m*.2,'fill="none" stroke-width="1"')+O(w*.82,h*.15,m*.07,'fill="#fff" stroke-width="1"')+L(w*.82,h*.15,w*.82+m*.04,h*.15-m*.04,'stroke-width="1"'));
  case'hood':return g(R(0,0,w,h)+L(0,0,w*.16,h-6,'stroke-width="1"')+L(w,0,w*.84,h-6,'stroke-width="1"')+L(0,h-5,w,h-5,'stroke-width="3"'));
@@ -261,7 +257,7 @@ function clean(p){
  const n=(v,d)=>Number.isFinite(+v)?+v:d;
  const o={id:String(p.id||nid()).replace(/[^\w.~:@+-]/g,'').slice(0,40)||nid(),name:String(p.name??'未命名實驗場所'),room:String(p.room??''),short:String(p.short??''),owner:String(p.owner??''),author:String(p.author??''),
   W:Math.min(100,Math.max(1,n(p.W,8))),H:Math.min(100,Math.max(1,n(p.H,6))),north:n(p.north,0),updated:n(p.updated,Date.now()),
-  items:p.items.filter(i=>i&&T[i.t]).map(i=>({id:String(i.id||nid()),t:i.t,x:n(i.x,0),y:n(i.y,0),w:Math.max(.05,n(i.w,1)),h:Math.max(.05,n(i.h,1)),r:[0,90,180,270].includes(+i.r)?+i.r:0,fx:i.fx?1:0,l:String(i.l??''),tp:String(i.tp??''),gs:String(i.gs??''),...(i.t==='gas'?gasNorm(Object.fromEntries(GF.map(k=>[k,String(i[k]??'')]))):{})})),
+  items:p.items.filter(i=>i&&typeof i==='object').map(i=>i.t==='inc'||i.t==='mic'?{...i,t:'inst'}:i).filter(i=>T[i.t]).map(i=>({id:String(i.id||nid()),t:i.t,x:n(i.x,0),y:n(i.y,0),w:Math.max(.05,n(i.w,1)),h:Math.max(.05,n(i.h,1)),r:[0,90,180,270].includes(+i.r)?+i.r:0,fx:i.fx?1:0,l:String(i.l??''),tp:String(i.tp??''),gs:String(i.gs??''),...(i.t==='gas'?gasNorm(Object.fromEntries(GF.map(k=>[k,String(i[k]??'')]))):{})})),
   ...Object.fromEntries(LISTS.filter(L=>!L.auto).map(L=>[L.key,cleanRows(p[L.key],L)]))};
  if(Array.isArray(p.gasl))p.gasl.forEach(r=>{const it=r&&o.items.find(i=>i.t==='gas'&&i.l===r.loc);if(it){GF.forEach(k=>{if(!it[k]&&r[k])it[k]=String(r[k])});if(!it.gs&&r.name)it.gs=String(r.name);gasNorm(it)}});
  return o;
