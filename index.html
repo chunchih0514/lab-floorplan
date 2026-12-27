@@ -47,7 +47,7 @@ input,textarea,select{width:100%;font-size:16px;padding:7px 9px;border:1px solid
 textarea{resize:vertical;min-height:44px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.tsr{margin:6px 0 10px}.tsr input{width:100%}.tres{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:4px;background:#fff}.tres:empty{display:none}.tres button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 10px;background:#fff;font-size:13px;line-height:1.4}.tres button:hover{background:#FDE2E1}.tres small{display:block;color:var(--mute);white-space:normal}.tres p{margin:0;padding:8px 10px;font-size:13px;color:var(--mute)}
+.tres{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:4px;background:var(--bg);box-shadow:0 4px 12px rgba(0,0,0,.18)}.tres:empty{display:none}.tres button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 10px;background:transparent;color:inherit;font-size:13px;line-height:1.4}.tres button:hover,.tres button:focus{background:light-dark(#FDE2E1,#4A2326);outline:none}.tres small{display:block;color:var(--mute);white-space:normal}.tres p{margin:0;padding:8px 10px;font-size:13px;color:var(--mute)}.tinfo{font-size:13px;line-height:1.6;margin:6px 0 2px;padding:6px 8px;border-radius:6px;background:var(--pane)}.tinfo.no{color:light-dark(#B3261E,#FF8A80)}.tman{display:flex;align-items:center;gap:6px;font-size:13px;margin:6px 0}.tman input{width:auto}.need{border-color:light-dark(#C62828,#FF6B6B)!important;box-shadow:0 0 0 1px light-dark(#C62828,#FF6B6B)}.needt{font-size:12px;color:light-dark(#B3261E,#FF8A80);margin-top:2px}.trow .full{grid-column:1/-1}
 .trow{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--bg)}
 .chk{list-style:none;padding:0;margin:0;font-size:14px}
 .chk li{padding:5px 0 5px 22px;position:relative;border-bottom:1px solid var(--line)}
@@ -180,7 +180,7 @@ const LISTS=[
 const GF=['cls','fix','sup'],GCLS=['一般','毒性','可燃性'],GFIX=['有固定','無固定'];
 const gasNorm=i=>{if(i.cls&&!GCLS.includes(i.cls))i.cls=/可燃/.test(i.cls)?'可燃性':/毒/.test(i.cls)?'毒性':'一般';if(i.fix&&!GFIX.includes(i.fix))i.fix=/無/.test(i.fix)?'無固定':'有固定';return i};
 const rowsOf=(p,L)=>L.auto?p.items.filter(i=>i.t===L.t).map(i=>({loc:i.l,name:i.gs,...Object.fromEntries(GF.map(k=>[k,i[k]||'']))})):(p[L.key]||[]);
-const cleanRows=(a,L)=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').map(r=>{const o={id:String(r.id||nid()).replace(/[^a-z0-9]/gi,'')||nid()};L.f.forEach(([k])=>o[k]=String(r[k]??''));if(L.unit)o.unit=['kg','g','L','mL'].includes(r.unit)?r.unit:'kg';return o});
+const cleanRows=(a,L)=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').map(r=>{const o={id:String(r.id||nid()).replace(/[^a-z0-9]/gi,'')||nid()};L.f.forEach(([k])=>o[k]=String(r[k]??''));if(L.unit)o.unit=['kg','g','L','mL'].includes(r.unit)?r.unit:'kg';if(L.key==='tox')o.man=r.man?1:0;return o});
 const GROUPS=[['結構與標示',['wall','door','window','exit','zone','text']],['一般工作區',['bench','island','desk','sink']],['儀器設備',['inst','cent','oven','acv','fridge','freezer']],['化學櫃與局部通風',['hood','cab']],['危險物品',['tox','wr','gas','waste']],['生物安全',['bsc']],['緊急應變設施',['shower','eye','hexa','diph','ext','aid','emg']]];
 
 function glyph(t,w,h){
@@ -421,7 +421,7 @@ function issues(p){
  LISTS.forEach(L=>{if(L.auto){p.items.filter(i=>i.t===L.t).forEach(i=>{const miss=L.f.filter(f=>f[3]&&f[0]!=='loc'&&f[0]!=='name'&&!String(i[f[0]]||'').trim()).map(f=>f[1]);if(miss.length)out.push(`${i.l||'鋼瓶'} 缺${miss.join('、')}`)});return}
   const tl=p.items.filter(i=>i.t===L.t).map(i=>i.l),tx=p[L.key]||[];
   if(tl.length&&!tx.length)out.push(L.none);
-  else if(tx.length){tl.forEach(l=>{if(!tx.some(r=>r.loc===l))out.push(`${l||L.code+' 標示'} 在${L.title}中${L.empty}`)});tx.forEach((r,i)=>{const miss=L.f.filter(f=>f[3]&&f[0]!=='loc'&&!String(r[f[0]]).trim()).map(f=>f[1]);if(miss.length)out.push(`${L.title}第 ${i+1} 筆缺${miss.join('、')}`);if(!tl.includes(r.loc))out.push(`${L.title}第 ${i+1} 筆的位置不在平面圖上`)})}});
+  else if(tx.length){tl.forEach(l=>{if(!tx.some(r=>r.loc===l))out.push(`${l||L.code+' 標示'} 在${L.title}中${L.empty}`)});tx.forEach((r,i)=>{if(L.key==='tox'){const nm=r.name.trim()?`（${r.name.trim()}）`:'';if(!r.name.trim())out.push(`${L.title}第 ${i+1} 筆未選定物質`);else if(!r.man&&!r.no)out.push(`${L.title}第 ${i+1} 筆${nm}請從列管清單點選，或勾選清單外物質`);else if(r.man&&!r.cas.trim())out.push(`${L.title}第 ${i+1} 筆${nm}為清單外物質，請填 CAS No.`);const q=r.qty.trim();if(!q)out.push(`${L.title}第 ${i+1} 筆${nm}未填最大貯存量`);else if(!(parseFloat(q)>0))out.push(`${L.title}第 ${i+1} 筆${nm}最大貯存量需為大於 0 的數字`);if(r.name.trim()&&tx.some((o,j)=>j<i&&o.loc===r.loc&&o.name.trim()===r.name.trim()))out.push(`${r.loc} 重複登記${nm}`);if(!tl.includes(r.loc))out.push(`${L.title}第 ${i+1} 筆的位置不在平面圖上`);return}const miss=L.f.filter(f=>f[3]&&f[0]!=='loc'&&!String(r[f[0]]).trim()).map(f=>f[1]);if(miss.length)out.push(`${L.title}第 ${i+1} 筆缺${miss.join('、')}`);if(!tl.includes(r.loc))out.push(`${L.title}第 ${i+1} 筆的位置不在平面圖上`)})}});
  return out;
 }
 function insp(force){
@@ -450,7 +450,7 @@ function insp(force){
     const fld=(r,[k,lab,,req,ex])=>{const id=`t_${L.key}_${r.id}_${k}`;if(k==='loc')return `<div><label for="${id}">${lab}</label><select id="${id}">${opts(r)}</select></div>`;
      let h=`<div><label for="${id}">${lab}${req?'':'（選填）'}</label><input id="${id}"${ex&&ex!=='unit'?` list="${ex}"`:''}${/qty|cap|pres/.test(k)?' inputmode="decimal"':''}></div>`;
      if(ex==='unit')h+=`<div><label for="t_${L.key}_${r.id}_unit">單位</label><select id="t_${L.key}_${r.id}_unit">${['kg','g','L','mL'].map(u=>`<option>${u}</option>`).join('')}</select></div>`;return h};
-    return `<h3>${L.title}</h3><p class="note" style="margin:0 0 6px">平面圖有 ${L.code} 標示時必須填寫，匯出時會附在圖下方。</p>`+(L.key==='tox'?`<div class="tsr"><label for="tq_tox">從列管清單搜尋（中文名稱、CAS No. 或列管編號）</label><input id="tq_tox" type="search" autocomplete="off" placeholder="例如：甲醛 或 50-00-0"><div id="tr_tox" class="tres" role="listbox"></div></div>`:'')+tx.map((r,i)=>`<div class="trow"><b style="font-size:13px">第 ${i+1} 筆</b><div class="row">${L.f.map(f=>fld(r,f)).join('')}</div><button data-tdel="${L.key}:${r.id}" class="dan" style="margin-top:8px">刪除這筆</button></div>`).join('')+`<div class="acts"><button data-tadd="${L.key}">${L.add}</button></div>`}).join('')}
+    return `<h3>${L.title}</h3><p class="note" style="margin:0 0 6px">平面圖有 ${L.code} 標示時必須填寫，匯出時會附在圖下方。</p>`+tx.map((r,i)=>L.key==='tox'?toxRow(r,i,opts):`<div class="trow"><b style="font-size:13px">第 ${i+1} 筆</b><div class="row">${L.f.map(f=>fld(r,f)).join('')}</div><button data-tdel="${L.key}:${r.id}" class="dan" style="margin-top:8px">刪除這筆</button></div>`).join('')+`<div class="acts"><button data-tadd="${L.key}">${L.add}</button></div>`}).join('')}
    <datalist id="toxcls"><option value="毒性化學物質"><option value="第一類毒性化學物質"><option value="第二類毒性化學物質"><option value="第三類毒性化學物質"><option value="第四類毒性化學物質"><option value="關注化學物質"></datalist>
    <datalist id="gascls"><option value="可燃性氣體"><option value="毒性氣體"><option value="助燃性（氧化性）氣體"><option value="惰性氣體"><option value="腐蝕性氣體"></datalist>
    <datalist id="gasfix"><option value="鍊條固定"><option value="鋼瓶架"><option value="鋼瓶櫃"></datalist>
@@ -465,9 +465,18 @@ function insp(force){
 }
 let editing=null;
 $('ins').addEventListener('focusin',()=>{editing=null});
+function toxInfo(r){return r.no||r.cas?`列管編號 ${esc(r.no||'—')}　CAS ${esc(r.cas||'—')}<br>類別 ${esc(r.cls||'—')}`:'尚未選定物質：請在中文名稱輸入關鍵字，從清單點選'}
+function toxRow(r,i,opts){const b=`t_tox_${r.id}_`,q=String(r.qty).trim(),bad=!q||!(parseFloat(q)>0);
+ return `<div class="trow"><b style="font-size:13px">第 ${i+1} 筆</b>
+ <div style="margin-top:6px"><label for="${b}loc">位置</label><select id="${b}loc">${opts(r)}</select></div>
+ <div style="margin-top:6px"><label for="${b}name">中文名稱${r.man?'':'（輸入名稱、CAS 或列管編號搜尋）'}</label><input id="${b}name" autocomplete="off" placeholder="例如：甲醛 或 50-00-0"><div id="tr_${r.id}" class="tres" role="listbox"></div></div>
+ ${r.man?`<div class="row"><div><label for="${b}no">列管編號（選填）</label><input id="${b}no"></div><div><label for="${b}cas">CAS No.</label><input id="${b}cas"></div></div><div style="margin-top:6px"><label for="${b}cls">類別（選填）</label><input id="${b}cls" list="toxcls"></div>`:`<div id="ti_${r.id}" class="tinfo${r.no?'':' no'}">${toxInfo(r)}</div>`}
+ <label class="tman"><input type="checkbox" id="tm_${r.id}"${r.man?' checked':''}>清單外物質，手動填寫</label>
+ <div class="row" style="grid-template-columns:2fr 1fr;align-items:start"><div><label for="${b}qty">最大貯存量（必填）</label><input id="${b}qty" inputmode="decimal" class="${bad?'need':''}"><div class="needt" id="tn_${r.id}">${!q?'請填最大貯存量':bad?'請填大於 0 的數字':''}</div></div><div><label for="${b}unit">單位</label><select id="${b}unit">${['kg','g','L','mL'].map(u=>`<option>${u}</option>`).join('')}</select></div></div>
+ <button data-tdel="tox:${r.id}" class="dan" style="margin-top:8px">刪除這筆</button></div>`}
 function toxFind(q){q=q.trim().toLowerCase().replace(/\s+/g,'');if(!q)return [];const x=[],a=[],b=[];TOXDB.forEach((e,i)=>{const n=e[1].toLowerCase(),c=e[2].replace(/\s/g,''),k=e[0].toLowerCase();if(n===q||k===q||c.split('、').includes(q))x.push(i);else if(n.startsWith(q)||k.startsWith(q)||c.split('、').some(x=>x.startsWith(q)))a.push(i);else if(n.includes(q)||c.includes(q)||k.includes(q))b.push(i)});return x.concat(a,b)}
-function toxShow(){const q=$('tq_tox'),o=$('tr_tox');if(!q||!o)return;const v=q.value;if(!v.trim()){o.innerHTML='';return}const hit=toxFind(v);o.innerHTML=hit.length?hit.slice(0,40).map(i=>{const e=TOXDB[i];return `<button type="button" data-tpick="${i}"><b>${esc(e[1])}</b><small>${esc(e[0])}・CAS ${esc(e[2])}・${esc(e[3])}</small></button>`}).join('')+(hit.length>40?`<p>還有 ${hit.length-40} 筆，請再輸入更多字縮小範圍。</p>`:''):'<p>列管清單裡找不到，請按下方「新增一筆化學物質」自行填寫。</p>'}
-$('ins').addEventListener('input',e=>{const f=e.target,id=f.id;if(!id)return;if(id==='tq_tox'){toxShow();return}
+function toxShow(rid){const q=$(`t_tox_${rid}_name`),o=$(`tr_${rid}`);if(!q||!o)return;const v=q.value;if(!v.trim()){o.innerHTML='';return}const hit=toxFind(v);o.innerHTML=hit.length?hit.slice(0,40).map(i=>{const e=TOXDB[i];return `<button type="button" data-tpick="${i}" data-rid="${rid}"><b>${esc(e[1])}</b><small>${esc(e[0])}・CAS ${esc(e[2])}・${esc(e[3])}</small></button>`}).join('')+(hit.length>40?`<p>還有 ${hit.length-40} 筆，請再輸入更多字縮小範圍。</p>`:''):'<p>列管清單裡找不到，可勾選下方「清單外物質，手動填寫」。</p>'}
+$('ins').addEventListener('input',e=>{const f=e.target,id=f.id;if(!id)return;if(id.startsWith('tm_')){const r=(P().tox||[]).find(x=>x.id===id.slice(3));if(!r)return;push();r.man=f.checked?1:0;insKey=null;changed();return}
  if(editing!==id){push();editing=id}
  const it=sel&&find(sel),p=P(),v=f.value,num=parseFloat(v);
  const map={i_l:'l',i_tp:'tp',i_gs:'gs',i_cls:'cls',i_fix:'fix',i_sup:'sup'},nmap={i_x:'x',i_y:'y',i_w:'w',i_h:'h'},pmap={p_name:'name',p_room:'room',p_owner:'owner',p_author:'author'};
@@ -476,9 +485,14 @@ $('ins').addEventListener('input',e=>{const f=e.target,id=f.id;if(!id)return;if(
  else if(pmap[id])p[pmap[id]]=v;
  else if(id==='p_W'||id==='p_H'){if(!Number.isFinite(num)||num<1)return;p[id==='p_W'?'W':'H']=Math.min(100,num)}
  else if(id==='p_north')p.north=+v;
- else if(id.startsWith('t_')){const [,lk,rid,k]=id.split('_'),r=(p[lk]||[]).find(x=>x.id===rid);if(!r)return;r[k]=v}
+ else if(id.startsWith('t_')){const [,lk,rid,k]=id.split('_'),r=(p[lk]||[]).find(x=>x.id===rid);if(!r)return;r[k]=v;
+  if(lk==='tox'&&k==='name'&&!r.man){r.no='';r.cas='';r.cls='';const ti=$('ti_'+rid);if(ti){ti.className='tinfo no';ti.innerHTML=toxInfo(r)}toxShow(rid)}
+  if(lk==='tox'&&k==='qty'){const q=v.trim(),bad=!q||!(parseFloat(q)>0);f.classList.toggle('need',bad);const n=$('tn_'+rid);if(n)n.textContent=!q?'請填最大貯存量':bad?'請填大於 0 的數字':''}}
  changed()});
-$('ins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tadd||b.dataset.tpick){const pk=b.dataset.tpick,p=P(),L=LISTS.find(x=>x.key===(pk?'tox':b.dataset.tadd));push();p[L.key]=p[L.key]||[];const used=p[L.key].map(r=>r.loc),mk=p.items.filter(i=>i.t===L.t),m=mk.find(i=>!used.includes(i.l))||mk[0]||{};const r={id:nid().replace(/[^a-z0-9]/gi,'')};L.f.forEach(([k])=>r[k]='');if(L.unit)r.unit='kg';r.loc=m.l||'';if(L.t==='gas')r.name=m.gs||'';if(pk){const e=TOXDB[+pk];if(e){r.no=e[0];r.name=e[1];r.cas=e[2];r.cls=e[3]}}p[L.key].push(r);insKey=null;changed();return}
+document.addEventListener('focusin',e=>{if(!e.target.closest||!e.target.closest('.tres')&&!/^t_tox_.*_name$/.test(e.target.id||''))document.querySelectorAll('.tres').forEach(o=>o.innerHTML='')});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.tres')&&!/^t_tox_.*_name$/.test(e.target.id||''))document.querySelectorAll('.tres').forEach(o=>o.innerHTML='')});
+$('ins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tpick){const e=TOXDB[+b.dataset.tpick],r=(P().tox||[]).find(x=>x.id===b.dataset.rid);if(!e||!r)return;push();r.no=e[0];r.name=e[1];r.cas=e[2];r.cls=e[3];r.man=0;insKey=null;changed();setTimeout(()=>{const q=$(`t_tox_${r.id}_qty`);if(q&&!q.value)q.focus()},0);return}
+ if(b.dataset.tadd){const pk=0,p=P(),L=LISTS.find(x=>x.key===b.dataset.tadd);push();p[L.key]=p[L.key]||[];const used=p[L.key].map(r=>r.loc),mk=p.items.filter(i=>i.t===L.t),m=mk.find(i=>!used.includes(i.l))||mk[0]||{};const r={id:nid().replace(/[^a-z0-9]/gi,'')};L.f.forEach(([k])=>r[k]='');if(L.unit)r.unit='kg';r.loc=m.l||'';if(L.t==='gas')r.name=m.gs||'';if(L.key==='tox')r.man=0;p[L.key].push(r);insKey=null;changed();if(L.key==='tox')setTimeout(()=>{const q=$(`t_tox_${r.id}_name`);if(q)q.focus()},0);return}
  if(b.dataset.tdel){const p=P(),[lk,rid]=b.dataset.tdel.split(':');push();p[lk]=(p[lk]||[]).filter(r=>r.id!==rid);insKey=null;changed();return}
  const a={a_rot:rot,a_fx:flip,a_dup:dup,a_del:del,a_up:()=>zmove(1),a_dn:()=>zmove(-1)}[b.id];a&&a()});
 function rot(){const it=find(sel);if(!it)return;push();const cx=it.x+it.w/2,cy=it.y+it.h/2;[it.w,it.h]=[it.h,it.w];it.x=r2(sn(cx-it.w/2));it.y=r2(sn(cy-it.h/2));it.r=(it.r+90)%360;changed()}
