@@ -132,6 +132,7 @@ const C={
  wc:{f:'#FDE2E1',s:'#C62828',n:'禁水性物質',g:'wr'},
  ws:{f:'#FDE2E1',s:'#C62828',n:'廢棄物貯存區'},
  ex:{f:'#FFFFFF',s:'#2E7D32',n:'出口'},
+ er:{f:'#FFFFFF',s:'#D32F2F',n:'逃生路線',g:'route'},
  zn:{f:'none',s:'#7a858c',n:'區域'},
  tx:{f:'none',s:'none',n:'文字'}
 };
@@ -141,6 +142,7 @@ const T={
  door:{n:'門',c:'st',w:.9,h:.9,l:''},
  window:{n:'窗',c:'st',w:1.5,h:.2,l:''},
  exit:{n:'出口箭頭',c:'ex',w:.9,h:.45,l:'出口'},
+ route:{n:'逃生路線',c:'er',w:2,h:.35,l:''},
  zone:{n:'區域',c:'zn',w:3,h:2,l:'區域'},
  text:{n:'文字',c:'tx',w:1.6,h:.4,l:'文字'},
  bench:{n:'實驗桌',c:'wk',w:2.4,h:.75,k:'BEN'},
@@ -179,7 +181,7 @@ const GF=['cls','fix','sup'],GCLS=['一般','毒性','可燃性'],GFIX=['鐵鍊�
 const gasNorm=i=>{if(i.cls&&!GCLS.includes(i.cls))i.cls=/可燃/.test(i.cls)?'可燃性':/毒/.test(i.cls)?'毒性':'一般';if(i.fix&&!GFIX.includes(i.fix))i.fix=/無/.test(i.fix)?'無固定':/鍊|鏈/.test(i.fix)?'鐵鍊固定':/架|櫃/.test(i.fix)?'鐵架固定':'';return i};
 const rowsOf=(p,L)=>L.auto?p.items.filter(i=>i.t===L.t).map(i=>({loc:i.l,name:i.gs,...Object.fromEntries(GF.map(k=>[k,i[k]||'']))})):(p[L.key]||[]);
 const cleanRows=(a,L)=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').map(r=>{const o={id:String(r.id||nid()).replace(/[^a-z0-9]/gi,'')||nid()};L.f.forEach(([k])=>o[k]=String(r[k]??''));if(L.unit)o.unit=['kg','g','L','mL'].includes(r.unit)?r.unit:'kg';if(L.key==='tox')o.man=r.man?1:0;return o});
-const GROUPS=[['結構與標示',['wall','door','window','exit','zone','text']],['一般工作區',['bench','island','desk','sink']],['儀器設備',['inst','cent','oven','acv','fridge','freezer']],['化學櫃與局部通風',['hood','cab']],['危險物品',['tox','wr','gas','waste']],['生物安全',['bsc']],['緊急應變設施',['shower','eye','hexa','diph','ext','aid','emg']]];
+const GROUPS=[['結構與標示',['wall','door','window','exit','route','zone','text']],['一般工作區',['bench','island','desk','sink']],['儀器設備',['inst','cent','oven','acv','fridge','freezer']],['化學櫃與局部通風',['hood','cab']],['危險物品',['tox','wr','gas','waste']],['生物安全',['bsc']],['緊急應變設施',['shower','eye','hexa','diph','ext','aid','emg']]];
 
 function glyph(t,w,h){
  const {f,s}=C[T[t].c],m=Math.min(w,h);
@@ -192,7 +194,8 @@ function glyph(t,w,h){
  case'wall':return R(0,0,w,h,`fill="${s}"`);
  case'window':return g(R(0,0,w,h,'fill="#fff"')+L(0,h/2,w,h/2,'stroke-width="1"'));
  case'door':return `<g fill="none" stroke="${s}">${L(0,h,w,h,'stroke="#fff" stroke-width="11"')}<path d="M0 0 A${w} ${h} 0 0 1 ${w} ${h}" stroke-width="1" stroke-dasharray="4 3"/>${L(0,h,0,0,'stroke-width="3"')}</g>`;
- case'exit':{const a=h*.5;return `<path d="M0 ${h*.3} H${w-a} V0 L${w} ${h/2} L${w-a} ${h} V${h*.7} H0 Z" fill="${s}" stroke="${s}" stroke-width="1" stroke-linejoin="round"/>`}
+ case'route':{const a=Math.min(h*.9,w*.4),t=Math.max(2,h*.22);return `<line x1="0" y1="${h/2}" x2="${w-a+1}" y2="${h/2}" stroke="${s}" stroke-width="${t}" stroke-dasharray="${t*2.2} ${t*1.4}"/><path d="M${w-a} 0 L${w} ${h/2} L${w-a} ${h} Z" fill="${s}" stroke="${s}" stroke-width="1" stroke-linejoin="round"/>`}
+  case'exit':{const a=h*.5;return `<path d="M0 ${h*.3} H${w-a} V0 L${w} ${h/2} L${w-a} ${h} V${h*.7} H0 Z" fill="${s}" stroke="${s}" stroke-width="1" stroke-linejoin="round"/>`}
  case'zone':return R(0,0,w,h,`fill="${s}" fill-opacity=".06" stroke="${s}" stroke-width="1.2" stroke-dasharray="6 4"`);
  case'text':return '';
  case'bench':return g(R(0,0,w,h)+L(0,4,w,4,'stroke-width="1"'));
@@ -235,6 +238,7 @@ function example(){
  A('window',3,-.1,'',{w:3});
  A('door',1,6.1,'');
  A('exit',1.05,5.4,'出口',{r:90,w:.45,h:.9});
+ A('route',1.75,4.6,'',{w:4.8,r:180});
  A('hood',.15,.15,'FH-1');A('hood',1.75,.15,'FH-2');
  A('hexa',1.8,1.2,'六氟靈');A('diph',2.7,1.2,'敵腐靈');A('emg',3.6,1.15,'溢漏處理箱');
  A('bench',3.5,.15,'BEN-1',{w:3});
@@ -293,12 +297,12 @@ function itemSVG(it,ox,oy){
  const tr=`translate(${x+w/2} ${y+h/2}) rotate(${r}) translate(${-sw/2} ${-sh/2})${it.fx?` translate(${sw} 0) scale(-1 1)`:''}`;
  return `<g data-id="${esc(it.id)}" style="cursor:move"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><g transform="${tr}">${glyph(it.t,sw,sh)}</g>${label(it,x,y,w,h)}</g>`;
 }
-function ord(it){const c=T[it.t].c;return c==='zn'?0:it.t==='wall'?1:(it.t==='door'||it.t==='window')?8:c==='ex'?9:5}
+function ord(it){const c=T[it.t].c;return c==='zn'?0:it.t==='wall'?1:(it.t==='door'||it.t==='window')?8:c==='ex'||c==='er'?9:5}
 function layout(p){
  const W=p.W*S,H=p.H*S,bw=Math.max(W,600),vw=bw+2*M;
  const ox=M+(bw-W)/2,oy=M+TH+22;
  const used=[...new Set(p.items.map(i=>T[i.t].c))].filter(c=>c!=='zn'&&c!=='tx');
- const order=['wk','in','ch','tc','wc','hg','ws','bio','cd','hz'].filter(c=>used.includes(c));
+ const order=['wk','in','ch','tc','wc','hg','ws','bio','cd','hz','er'].filter(c=>used.includes(c));
  // legend rows
  const rows=[[]];let cx=0;
  order.forEach(c=>{const iw=22+C[c].n.length*13+18;if(cx+iw>bw&&rows[rows.length-1].length){rows.push([]);cx=0}rows[rows.length-1].push({c,x:cx});cx+=iw});
